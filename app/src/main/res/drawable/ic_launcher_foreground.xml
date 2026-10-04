@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Outer Hexagonal Tactical Circuit Border in Electric Violet #8B5CF6 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8B5CF6"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,30 L75,42 L75,66 L54,78 L33,66 L33,42 Z" />
+
+    <!-- Tactical Hexagonal Accent brackets -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A78BFA"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M54,25 L54,30 M54,78 L54,83 M28,39 L33,42 M80,39 L75,42 M28,69 L33,66 M80,69 L75,66" />
+
+    <!-- Synapse Neural Network Connections to Core in #A78BFA -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A78BFA"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:pathData="M54,30 L54,47 M54,78 L54,61 M33,42 L48,50 M75,42 L60,50 M33,66 L48,58 M75,66 L60,58" />
+
+    <!-- Peripheral Neural Node Terminals (Violet) -->
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M54,28 A2,2 0 1,1 54,32 A2,2 0 1,1 54,28" />
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M75,40 A2,2 0 1,1 75,44 A2,2 0 1,1 75,40" />
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M75,64 A2,2 0 1,1 75,68 A2,2 0 1,1 75,64" />
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M54,76 A2,2 0 1,1 54,80 A2,2 0 1,1 54,76" />
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M33,64 A2,2 0 1,1 33,68 A2,2 0 1,1 33,64" />
+    <path
+        android:fillColor="#8B5CF6"
+        android:pathData="M33,40 A2,2 0 1,1 33,44 A2,2 0 1,1 33,40" />
+
+    <!-- Central Neural Core Halo (Acid Green) #B8F500 -->
+    <path
+        android:fillColor="#B8F500"
+        android:pathData="M54,47 A7,7 0 1,1 54,61 A7,7 0 1,1 54,47" />
+
+    <!-- Inner Core Synapse Pulse in Pure White -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,51 A3,3 0 1,1 54,57 A3,3 0 1,1 54,51" />
+</vector>

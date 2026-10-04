@@ -1,0 +1,6 @@
+{
+  "name": "NYXAPSE",
+  "description": "Cyberpunk tactical puzzle and investigation game. Think. Adapt. Survive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
