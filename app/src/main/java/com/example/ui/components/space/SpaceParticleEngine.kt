@@ -33,12 +33,13 @@ enum class SpaceDepthLayer {
  * Particle visual classifications adhering strictly to the non-blue Nyxapse specification.
  */
 enum class SpaceParticleType {
-    MICRO_STAR,        // Tiny, ultra-distant particle (Layer 1: #3A3A42 / #70707A)
-    STANDARD_STAR,     // Crisp circular particle (Layer 2: #8B5CF6 / #70707A)
-    SOFT_STAR,         // Glowing soft star (Layer 3: #A78BFA)
-    VIOLET_ENERGY,     // High-energy electric violet particle (#8B5CF6 / #A78BFA)
-    GREEN_ANOMALY,     // Rare acid green anomaly particle (#B8F500)
-    STREAK_PARTICLE    // Foreground particle with motion trail (#A78BFA / #8B5CF6 / #B8F500)
+    MICRO_STAR,        // Tiny, ultra-distant pinpoint particle (Layer 1)
+    STANDARD_STAR,     // Crisp circular star with luminous white focal core
+    CROSS_STAR,        // Defined 4-point tactical diffraction spike starburst
+    QUANTUM_NODE,      // High-tech ringed telemetry node with 4-point orbital ticks
+    GREEN_ANOMALY,     // Concentric dual-ring neon green tactical anomaly
+    SOFT_STAR,         // Glowing celestial body with multi-tier halo
+    STREAK_PARTICLE    // High-speed streak with tapering motion tail
 }
 
 /**
@@ -219,67 +220,82 @@ class SpaceParticleEngine(
         val roll = random.nextFloat()
         when (p.layer) {
             SpaceDepthLayer.DEEP_SPACE -> {
-                // Layer 1: Deep Space — tiny, extremely low opacity, muted/extremely distant gray
+                // Layer 1: Deep Space — tiny pinpoint stars and distant dust
                 p.type = SpaceParticleType.MICRO_STAR
-                p.baseColor = if (roll < 0.55f) ParticleExtremelyDistant else ParticleDistantGray
+                p.baseColor = if (roll < 0.60f) ParticleExtremelyDistant else ParticleDistantGray
                 p.baseRadiusDp = random.nextFloat() * 0.5f + 0.5f // 0.5–1.0 dp
                 p.speed = random.nextFloat() * 20f + 25f          // Slow drift
             }
             SpaceDepthLayer.MID_SPACE -> {
-                // Layer 2: Mid Space — small, moderate opacity, electric violet & muted gray, rare green
-                if (roll < 0.05f) {
+                // Layer 2: Mid Space — standard stars, telemetry quantum nodes, rare neon anomalies
+                if (roll < 0.08f) {
                     p.type = SpaceParticleType.GREEN_ANOMALY
                     p.baseColor = ParticleAcidGreen
-                    p.baseRadiusDp = 1.6f
-                    p.speed = random.nextFloat() * 30f + 60f
-                } else if (roll < 0.55f) {
-                    p.type = SpaceParticleType.STANDARD_STAR
-                    p.baseColor = ParticleElectricViolet
-                    p.baseRadiusDp = random.nextFloat() * 0.6f + 1.0f // 1.0–1.6 dp
+                    p.baseRadiusDp = 2.0f
+                    p.speed = random.nextFloat() * 30f + 65f
+                } else if (roll < 0.28f) {
+                    p.type = SpaceParticleType.QUANTUM_NODE
+                    p.baseColor = ParticleSoftViolet
+                    p.baseRadiusDp = random.nextFloat() * 0.6f + 1.8f
+                    p.speed = random.nextFloat() * 25f + 55f
+                } else if (roll < 0.48f) {
+                    p.type = SpaceParticleType.CROSS_STAR
+                    p.baseColor = ParticleSoftViolet
+                    p.baseRadiusDp = random.nextFloat() * 0.6f + 1.6f
                     p.speed = random.nextFloat() * 30f + 50f
                 } else {
                     p.type = SpaceParticleType.STANDARD_STAR
-                    p.baseColor = ParticleDistantGray
-                    p.baseRadiusDp = random.nextFloat() * 0.5f + 0.9f
+                    p.baseColor = if (roll < 0.75f) ParticleElectricViolet else ParticleDistantGray
+                    p.baseRadiusDp = random.nextFloat() * 0.5f + 1.1f
                     p.speed = random.nextFloat() * 25f + 45f
                 }
             }
             SpaceDepthLayer.NEAR_SPACE -> {
-                // Layer 3: Near Space — larger, brighter, soft violet (#A78BFA) & electric violet (#8B5CF6)
-                if (roll < 0.06f) {
+                // Layer 3: Near Space — cross-stars with diffraction spikes, quantum nodes, soft stars
+                if (roll < 0.12f) {
                     p.type = SpaceParticleType.GREEN_ANOMALY
                     p.baseColor = ParticleAcidGreen
-                    p.baseRadiusDp = 2.4f
-                    p.speed = random.nextFloat() * 35f + 85f
-                } else if (roll < 0.45f) {
-                    p.type = SpaceParticleType.SOFT_STAR
+                    p.baseRadiusDp = 2.8f
+                    p.speed = random.nextFloat() * 35f + 90f
+                } else if (roll < 0.40f) {
+                    p.type = SpaceParticleType.CROSS_STAR
                     p.baseColor = ParticleSoftViolet
-                    p.baseRadiusDp = random.nextFloat() * 0.8f + 1.8f // 1.8–2.6 dp
-                    p.speed = random.nextFloat() * 35f + 80f
+                    p.baseRadiusDp = random.nextFloat() * 0.8f + 2.2f
+                    p.speed = random.nextFloat() * 35f + 85f
+                } else if (roll < 0.70f) {
+                    p.type = SpaceParticleType.QUANTUM_NODE
+                    p.baseColor = ParticleSoftViolet
+                    p.baseRadiusDp = random.nextFloat() * 0.8f + 2.4f
+                    p.speed = random.nextFloat() * 30f + 80f
                 } else {
-                    p.type = SpaceParticleType.VIOLET_ENERGY
+                    p.type = SpaceParticleType.SOFT_STAR
                     p.baseColor = ParticleElectricViolet
-                    p.baseRadiusDp = random.nextFloat() * 0.8f + 1.8f
+                    p.baseRadiusDp = random.nextFloat() * 0.8f + 2.0f
                     p.speed = random.nextFloat() * 35f + 75f
                 }
             }
             SpaceDepthLayer.FOREGROUND -> {
-                // Layer 4: Foreground — noticeably larger (2.5–4.5 dp), soft glow, streaks
-                if (roll < 0.12f) {
+                // Layer 4: Foreground — prominent cross-stars, fast streaks, high-energy anomalies
+                if (roll < 0.18f) {
                     p.type = SpaceParticleType.GREEN_ANOMALY
                     p.baseColor = ParticleAcidGreen
-                    p.baseRadiusDp = random.nextFloat() * 1.5f + 2.8f
-                    p.speed = random.nextFloat() * 40f + 110f
-                } else if (roll < 0.55f) {
+                    p.baseRadiusDp = random.nextFloat() * 1.5f + 3.2f
+                    p.speed = random.nextFloat() * 40f + 115f
+                } else if (roll < 0.50f) {
                     p.type = SpaceParticleType.STREAK_PARTICLE
                     p.baseColor = ParticleSoftViolet
-                    p.baseRadiusDp = random.nextFloat() * 1.5f + 2.5f // 2.5–4.0 dp
-                    p.speed = random.nextFloat() * 45f + 105f
+                    p.baseRadiusDp = random.nextFloat() * 1.5f + 2.8f
+                    p.speed = random.nextFloat() * 45f + 110f
+                } else if (roll < 0.80f) {
+                    p.type = SpaceParticleType.CROSS_STAR
+                    p.baseColor = ParticleSoftViolet
+                    p.baseRadiusDp = random.nextFloat() * 1.4f + 3.0f
+                    p.speed = random.nextFloat() * 40f + 105f
                 } else {
-                    p.type = SpaceParticleType.VIOLET_ENERGY
-                    p.baseColor = ParticleElectricViolet
-                    p.baseRadiusDp = random.nextFloat() * 1.4f + 2.6f
-                    p.speed = random.nextFloat() * 40f + 100f
+                    p.type = SpaceParticleType.QUANTUM_NODE
+                    p.baseColor = ParticleSoftViolet
+                    p.baseRadiusDp = random.nextFloat() * 1.4f + 3.0f
+                    p.speed = random.nextFloat() * 35f + 95f
                 }
             }
         }
@@ -489,41 +505,78 @@ class SpaceParticleEngine(
      * Draw all 4 space depth layers and spatial ripples onto Compose DrawScope.
      */
     fun draw(drawScope: DrawScope) {
-        // Draw spatial touch ripples
+        // 1. Spatial Touch Shockwave Ripples (Tactical Dual-Pulse Sonar Rings)
         for (i in 0 until ripples.size) {
             val ripple = ripples[i]
             if (ripple.active && ripple.alpha > 0.01f) {
+                // Primary outer shockwave ring
                 drawScope.drawCircle(
                     color = ripple.color.copy(alpha = ripple.alpha),
                     radius = ripple.radius,
                     center = Offset(ripple.x, ripple.y),
-                    style = Stroke(width = 1.6f * density)
+                    style = Stroke(width = 1.8f * density)
                 )
+                // Secondary inner harmonic echo ring
+                if (ripple.radius > 16f) {
+                    drawScope.drawCircle(
+                        color = ripple.color.copy(alpha = ripple.alpha * 0.6f),
+                        radius = ripple.radius * 0.72f,
+                        center = Offset(ripple.x, ripple.y),
+                        style = Stroke(width = 1.0f * density)
+                    )
+                }
+                // 4 Cardinal Tactical Crosshair Ticks on the shockwave
+                val tickLen = 6f * density
+                val r = ripple.radius
+                val cx = ripple.x
+                val cy = ripple.y
+                val tickColor = ripple.color.copy(alpha = ripple.alpha * 0.75f)
+                val tickStroke = 1.4f * density
+
+                // East & West
+                drawScope.drawLine(tickColor, Offset(cx + r - tickLen * 0.5f, cy), Offset(cx + r + tickLen * 0.5f, cy), tickStroke)
+                drawScope.drawLine(tickColor, Offset(cx - r - tickLen * 0.5f, cy), Offset(cx - r + tickLen * 0.5f, cy), tickStroke)
+                // North & South
+                drawScope.drawLine(tickColor, Offset(cx, cy - r - tickLen * 0.5f), Offset(cx, cy - r + tickLen * 0.5f), tickStroke)
+                drawScope.drawLine(tickColor, Offset(cx, cy + r - tickLen * 0.5f), Offset(cx, cy + r + tickLen * 0.5f), tickStroke)
             }
         }
 
-        // 1. Cybernetic Constellation Linking Lines between nearby particles
-        val maxDistSq = (80f * density) * (80f * density)
-        val maxConnections = 65
+        // 2. Cybernetic Constellation Linking Lines & Defined Node Vertices
+        val maxDistSq = (85f * density) * (85f * density)
+        val maxConnections = 70
         var connectionsDrawn = 0
         for (i in 0 until particleCount) {
             val p1 = particles[i]
-            if (p1.layer == SpaceDepthLayer.DEEP_SPACE || p1.currentAlpha < 0.2f) continue
+            if (p1.layer == SpaceDepthLayer.DEEP_SPACE || p1.currentAlpha < 0.22f) continue
             for (j in i + 1 until particleCount) {
                 val p2 = particles[j]
-                if (p2.layer == SpaceDepthLayer.DEEP_SPACE || p2.currentAlpha < 0.2f) continue
+                if (p2.layer == SpaceDepthLayer.DEEP_SPACE || p2.currentAlpha < 0.22f) continue
                 val dx = p1.screenX - p2.screenX
                 val dy = p1.screenY - p2.screenY
                 val distSq = dx * dx + dy * dy
                 if (distSq < maxDistSq) {
                     val distFraction = 1f - (distSq / maxDistSq)
-                    val lineAlpha = (distFraction * 0.25f * p1.currentAlpha).coerceIn(0.01f, 0.35f)
+                    val lineAlpha = (distFraction * 0.32f * p1.currentAlpha).coerceIn(0.02f, 0.40f)
+                    
+                    // High-tech vector constellation line
                     drawScope.drawLine(
-                        color = ParticleElectricViolet.copy(alpha = lineAlpha),
+                        color = ParticleSoftViolet.copy(alpha = lineAlpha),
                         start = Offset(p1.screenX, p1.screenY),
                         end = Offset(p2.screenX, p2.screenY),
-                        strokeWidth = (1.2f * density * distFraction).coerceAtLeast(0.6f)
+                        strokeWidth = (1.4f * density * distFraction).coerceAtLeast(0.7f)
                     )
+
+                    // Draw defined micro-diamond pip at connection anchor
+                    val pipSize = 1.8f * density * distFraction
+                    if (pipSize > 1.2f) {
+                        drawScope.drawCircle(
+                            color = Color.White.copy(alpha = lineAlpha * 1.5f),
+                            radius = pipSize,
+                            center = Offset(p1.screenX, p1.screenY)
+                        )
+                    }
+
                     connectionsDrawn++
                     if (connectionsDrawn >= maxConnections) break
                 }
@@ -531,7 +584,7 @@ class SpaceParticleEngine(
             if (connectionsDrawn >= maxConnections) break
         }
 
-        // Render particles (zero allocations per draw call)
+        // 3. Render High-Definition Defined Particles
         for (i in 0 until particleCount) {
             val p = particles[i]
             val center = Offset(p.screenX, p.screenY)
@@ -539,6 +592,7 @@ class SpaceParticleEngine(
 
             when (p.type) {
                 SpaceParticleType.MICRO_STAR -> {
+                    // Crisp pinpoint dust star
                     drawScope.drawCircle(
                         color = p.baseColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
@@ -547,60 +601,130 @@ class SpaceParticleEngine(
                 }
 
                 SpaceParticleType.STANDARD_STAR -> {
-                    drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha),
-                        radius = p.currentRadiusPx,
-                        center = center
-                    )
-                }
-
-                SpaceParticleType.SOFT_STAR -> {
-                    drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha * 0.25f),
-                        radius = p.currentRadiusPx * 2.3f,
-                        center = center
-                    )
+                    // Defined star with crisp colored body and luminous white core
                     drawScope.drawCircle(
                         color = p.baseColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
                     drawScope.drawCircle(
-                        color = Color.White.copy(alpha = alpha * 0.85f),
+                        color = Color.White.copy(alpha = alpha * 0.90f),
                         radius = p.currentRadiusPx * 0.45f,
                         center = center
                     )
                 }
 
-                SpaceParticleType.VIOLET_ENERGY -> {
+                SpaceParticleType.CROSS_STAR -> {
+                    // Defined 4-Point Tactical Diffraction Starburst
+                    val spikeLen = p.currentRadiusPx * 3.8f + (4f * density)
+                    val spikeWidth = (1.1f * density).coerceAtLeast(0.8f)
+                    val spikeColor = p.baseColor.copy(alpha = alpha * 0.70f)
+                    val spikeCoreColor = Color.White.copy(alpha = alpha * 0.90f)
+
+                    // Horizontal & Vertical Diffraction Spikes
+                    drawScope.drawLine(
+                        color = spikeColor,
+                        start = Offset(center.x - spikeLen, center.y),
+                        end = Offset(center.x + spikeLen, center.y),
+                        strokeWidth = spikeWidth
+                    )
+                    drawScope.drawLine(
+                        color = spikeColor,
+                        start = Offset(center.x, center.y - spikeLen),
+                        end = Offset(center.x, center.y + spikeLen),
+                        strokeWidth = spikeWidth
+                    )
+                    // Faint 45° diagonal micro-spikes for high-tech optical flare
+                    val diagLen = spikeLen * 0.45f
+                    drawScope.drawLine(
+                        color = spikeColor.copy(alpha = alpha * 0.40f),
+                        start = Offset(center.x - diagLen, center.y - diagLen),
+                        end = Offset(center.x + diagLen, center.y + diagLen),
+                        strokeWidth = spikeWidth * 0.7f
+                    )
+                    drawScope.drawLine(
+                        color = spikeColor.copy(alpha = alpha * 0.40f),
+                        start = Offset(center.x - diagLen, center.y + diagLen),
+                        end = Offset(center.x + diagLen, center.y - diagLen),
+                        strokeWidth = spikeWidth * 0.7f
+                    )
+
+                    // Outer Star Halo
                     drawScope.drawCircle(
-                        color = ParticleSoftViolet.copy(alpha = alpha * 0.35f),
-                        radius = p.currentRadiusPx * 2.6f,
+                        color = p.baseColor.copy(alpha = alpha * 0.28f),
+                        radius = p.currentRadiusPx * 2.2f,
                         center = center
                     )
+                    // Core Luminous Body
                     drawScope.drawCircle(
-                        color = ParticleElectricViolet.copy(alpha = alpha),
+                        color = p.baseColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
+                    // Hot White Core
                     drawScope.drawCircle(
-                        color = Color.White.copy(alpha = alpha * 0.9f),
-                        radius = p.currentRadiusPx * 0.5f,
+                        color = spikeCoreColor,
+                        radius = p.currentRadiusPx * 0.50f,
+                        center = center
+                    )
+                }
+
+                SpaceParticleType.QUANTUM_NODE -> {
+                    // Tactical Sensor Ring with 4 Cardinal Orbital Ticks
+                    val ringRadius = p.currentRadiusPx * 1.8f
+                    val ringStroke = (1.2f * density).coerceAtLeast(0.9f)
+                    val tickLen = 2.4f * density
+
+                    // Outer concentric telemetry ring
+                    drawScope.drawCircle(
+                        color = p.baseColor.copy(alpha = alpha * 0.75f),
+                        radius = ringRadius,
+                        center = center,
+                        style = Stroke(width = ringStroke)
+                    )
+
+                    // 4 Cardinal Alignment Ticks on the telemetry ring
+                    val tickColor = p.baseColor.copy(alpha = alpha * 0.90f)
+                    drawScope.drawLine(tickColor, Offset(center.x + ringRadius - tickLen * 0.5f, center.y), Offset(center.x + ringRadius + tickLen * 0.5f, center.y), ringStroke)
+                    drawScope.drawLine(tickColor, Offset(center.x - ringRadius - tickLen * 0.5f, center.y), Offset(center.x - ringRadius + tickLen * 0.5f, center.y), ringStroke)
+                    drawScope.drawLine(tickColor, Offset(center.x, center.y - ringRadius - tickLen * 0.5f), Offset(center.x, center.y - ringRadius + tickLen * 0.5f), ringStroke)
+                    drawScope.drawLine(tickColor, Offset(center.x, center.y + ringRadius - tickLen * 0.5f), Offset(center.x, center.y + ringRadius + tickLen * 0.5f), ringStroke)
+
+                    // Central high-contrast core pip
+                    drawScope.drawCircle(
+                        color = p.baseColor.copy(alpha = alpha),
+                        radius = p.currentRadiusPx * 0.85f,
+                        center = center
+                    )
+                    drawScope.drawCircle(
+                        color = Color.White.copy(alpha = alpha * 0.95f),
+                        radius = p.currentRadiusPx * 0.40f,
                         center = center
                     )
                 }
 
                 SpaceParticleType.GREEN_ANOMALY -> {
+                    // Concentric Dual-Ring Tactical Anomaly
+                    // Ambient outer glow halo
                     drawScope.drawCircle(
-                        color = ParticleAcidGreen.copy(alpha = alpha * 0.30f),
-                        radius = p.currentRadiusPx * 2.5f,
+                        color = ParticleAcidGreen.copy(alpha = alpha * 0.22f),
+                        radius = p.currentRadiusPx * 3.0f,
                         center = center
                     )
+                    // Sharp intermediate targeting ring
+                    drawScope.drawCircle(
+                        color = ParticleAcidGreen.copy(alpha = alpha * 0.80f),
+                        radius = p.currentRadiusPx * 1.6f,
+                        center = center,
+                        style = Stroke(width = 1.3f * density)
+                    )
+                    // High-energy anomaly core
                     drawScope.drawCircle(
                         color = ParticleAcidGreen.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
+                    // Vivid white center focal point
                     drawScope.drawCircle(
                         color = Color.White.copy(alpha = alpha * 0.95f),
                         radius = p.currentRadiusPx * 0.45f,
@@ -608,25 +732,53 @@ class SpaceParticleEngine(
                     )
                 }
 
+                SpaceParticleType.SOFT_STAR -> {
+                    // Multi-Tier Radiant Luminous Star
+                    drawScope.drawCircle(
+                        color = p.baseColor.copy(alpha = alpha * 0.22f),
+                        radius = p.currentRadiusPx * 2.5f,
+                        center = center
+                    )
+                    drawScope.drawCircle(
+                        color = p.baseColor.copy(alpha = alpha),
+                        radius = p.currentRadiusPx,
+                        center = center
+                    )
+                    drawScope.drawCircle(
+                        color = Color.White.copy(alpha = alpha * 0.90f),
+                        radius = p.currentRadiusPx * 0.48f,
+                        center = center
+                    )
+                }
+
                 SpaceParticleType.STREAK_PARTICLE -> {
+                    // High-Velocity Defined Laser Warp Streak
                     if (p.hasValidPrevPos) {
                         val dx = p.screenX - p.prevScreenX
                         val dy = p.screenY - p.prevScreenY
                         val streakLen = sqrt(dx * dx + dy * dy)
                         if (streakLen > 1f) {
-                            val tailX = p.screenX - (dx * 1.5f).coerceIn(-40f, 40f)
-                            val tailY = p.screenY - (dy * 1.5f).coerceIn(-40f, 40f)
+                            val tailX = p.screenX - (dx * 1.8f).coerceIn(-50f, 50f)
+                            val tailY = p.screenY - (dy * 1.8f).coerceIn(-50f, 50f)
+                            
+                            // Tapering motion tail
                             drawScope.drawLine(
-                                color = p.baseColor.copy(alpha = alpha * 0.5f),
+                                color = p.baseColor.copy(alpha = alpha * 0.55f),
                                 start = Offset(tailX, tailY),
                                 end = center,
-                                strokeWidth = p.currentRadiusPx * 0.9f
+                                strokeWidth = p.currentRadiusPx * 1.0f
                             )
                         }
                     }
+                    // Leading sharp streak head
                     drawScope.drawCircle(
                         color = p.baseColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
+                        center = center
+                    )
+                    drawScope.drawCircle(
+                        color = Color.White.copy(alpha = alpha * 0.95f),
+                        radius = p.currentRadiusPx * 0.45f,
                         center = center
                     )
                 }

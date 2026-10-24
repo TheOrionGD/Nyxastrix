@@ -18,12 +18,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.engine.HapticManager
 import com.example.engine.ScoringEngine
+import com.example.engine.TacticalNotificationManager
 import com.example.engine.TacticalSoundManager
 import com.example.ui.components.NyxButton
 import com.example.ui.components.NyxButtonVariant
@@ -47,6 +50,7 @@ fun PuzzleVictoryView(
     modifier: Modifier = Modifier,
     onReplay: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
     // Stage animation state:
     // 0: Initial Neon Ignition & Glitch Flicker
     // 1: Modal Reveal
@@ -57,13 +61,21 @@ fun PuzzleVictoryView(
 
     LaunchedEffect(Unit) {
         val soundManager = TacticalSoundManager.getInstance()
+        val hapticManager = HapticManager.getInstance(context)
+        val notificationManager = TacticalNotificationManager.getInstance(context)
+
+        hapticManager.success()
+        notificationManager.postMissionSuccess("CYBER TACTICAL PROTOCOL", xpEarned, creditsEarned)
+
         soundManager.playTacticalBeep()
         delay(350L)
         animationStage = 1
+        hapticManager.actionExecuted()
         delay(400L)
         animationStage = 2
         delay(600L)
         animationStage = 3
+        hapticManager.success()
         soundManager.playTurnSwitchSound(isEnvironmental = false)
         delay(500L)
         animationStage = 4

@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.content.TacticalQuestionBank
 import com.example.data.datastore.*
+import com.example.domain.model.TacticalQuestion
 import com.example.domain.model.ThreatLevel
-import com.example.engine.TacticalSoundManager
+import com.example.engine.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -401,6 +403,12 @@ class GameStateViewModel(
     )
     val uiState: StateFlow<TacticalPuzzleUiState> = _uiState.asStateFlow()
 
+    // Responsive grid-based puzzle engine using StateFlow to track cell states for tactical investigation puzzles
+    val tacticalGridEngine: TacticalGridPuzzleEngine = TacticalGridPuzzleEngine(5, 5).apply {
+        initializeGrid(5, 5, _uiState.value.clues)
+    }
+    val gridEngineState: StateFlow<TacticalGridEngineState> = tacticalGridEngine.engineState
+
     private var turnCountdownJob: Job? = null
 
     init {
@@ -774,6 +782,9 @@ class GameStateViewModel(
             message = "TURN $nextTurn INITIATED // AP RESET TO 3 // Alert Level: ${(newAlert * 100).toInt()}%.",
             severity = LogSeverity.INFO
         )
+
+        // Sync responsive tactical grid engine
+        tacticalGridEngine.advanceTurn()
 
         // Reset and start countdown timer for the new player turn
         startTurnTimer()
@@ -1345,8 +1356,140 @@ class GameStateViewModel(
         if (position != null) {
             soundManager.playTacticalBeep()
             discoverClueFromTile(position)
+            tacticalGridEngine.selectCell(position)
         }
         _uiState.update { it.copy(selectedCell = position) }
+    }
+
+    /**
+     * Probes an individual sector on the responsive tactical grid.
+     */
+    fun probeGridSector(position: GridPosition): EngineActionResult {
+        val result = tacticalGridEngine.probeCell(position)
+        if (result.isSuccess) {
+            soundManager.playTacticalBeep()
+            gainTacticalXp(20, "Grid Sector Probed")
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.INFO)
+            if (result is EngineActionResult.Probed && result.cellState.isClueCell) {
+                result.cellState.clueId?.let { id ->
+                    _uiState.update { current ->
+                        current.copy(clues = current.clues.map { if (it.id == id) it.copy(isDiscovered = true) else it })
+                    }
+                }
+            }
+        } else {
+            soundManager.playGlitchSound()
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.WARNING)
+        }
+        return result
+    }
+
+    /**
+     * Conducts forensic cryptanalysis on a clue node.
+     */
+    fun analyzeGridForensics(position: GridPosition): EngineActionResult {
+        val result = tacticalGridEngine.analyzeForensics(position)
+        if (result.isSuccess) {
+            soundManager.playTacticalBeep()
+            gainTacticalXp(50, "Investigation Clue Forensic Decryption")
+            if (result is EngineActionResult.ClueSolved) {
+                solveClue(result.clueId)
+            }
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.SUCCESS)
+        } else {
+            soundManager.playGlitchSound()
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.WARNING)
+        }
+        return result
+    }
+
+    /**
+     * Opens a tactical forensic interrogation question for the target grid sector.
+     * Uses randomly selected questions from the 100-question pool.
+     */
+    fun openForensicQuestion(position: GridPosition): TacticalQuestion? {
+        return tacticalGridEngine.startForensicQuery(position)
+    }
+
+    /**
+     * Dismisses active forensic question dialog.
+     */
+    fun dismissForensicQuestion() {
+        tacticalGridEngine.dismissForensicQuery()
+    }
+
+    /**
+     * Evaluates player's answer to the forensic question.
+     * Rewards XP, solves clue, and logs action on correct answer.
+     * Incurs health damage and alert penalty on incorrect answer.
+     */
+    fun submitForensicAnswer(optionIndex: Int): EngineActionResult {
+        val result = tacticalGridEngine.answerForensicQuery(optionIndex)
+        if (result.isSuccess) {
+            soundManager.playTacticalBeep()
+            gainTacticalXp(75, "Forensic Query Authentication")
+            if (result is EngineActionResult.ClueSolved) {
+                solveClue(result.clueId)
+            }
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.SUCCESS)
+        } else {
+            soundManager.playGlitchSound()
+            takeDamage(10, "Forensic Decryption Fault")
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.WARNING)
+        }
+        return result
+    }
+
+    /**
+     * Randomly samples and deploys a fresh set of investigation clues
+     * dynamically drawn from the 100 questions in TacticalQuestionBank.
+     */
+    fun randomizeInvestigationClues(count: Int = 4) {
+        val randomClues = TacticalQuestionBank.generateRandomInvestigationClues(count)
+        _uiState.update { current ->
+            current.copy(
+                clues = randomClues
+            )
+        }
+        tacticalGridEngine.initializeGrid(
+            width = tacticalGridEngine.engineState.value.gridWidth,
+            height = tacticalGridEngine.engineState.value.gridHeight,
+            clues = randomClues
+        )
+        logAction(
+            _uiState.value.turnCount,
+            "TACTICAL SECTOR RECONFIGURED: $count questions dispatched from Question Bank.",
+            LogSeverity.INFO
+        )
+    }
+
+    /**
+     * Disarms a hazard anomaly detected on the grid.
+     */
+    fun disarmGridHazard(position: GridPosition): EngineActionResult {
+        val result = tacticalGridEngine.disarmHazard(position)
+        if (result.isSuccess) {
+            soundManager.playTacticalBeep()
+            gainTacticalXp(30, "Grid Hazard Neutralized")
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.SUCCESS)
+        } else {
+            soundManager.playGlitchSound()
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.WARNING)
+        }
+        return result
+    }
+
+    /**
+     * Sweeps subsurface radar scan across adjacent sectors.
+     */
+    fun sweepGridRadar(center: GridPosition, radius: Int = 1): EngineActionResult {
+        val result = tacticalGridEngine.sweepRadarScan(center, radius)
+        if (result.isSuccess) {
+            soundManager.playTacticalBeep()
+            gainTacticalXp(25, "Radar Matrix Sweep")
+            logAction(_uiState.value.turnCount, result.message, LogSeverity.INFO)
+        }
+        return result
     }
 
     fun selectUnit(unitId: String?) {
@@ -1552,6 +1695,9 @@ class GameStateViewModel(
                 )
             )
         )
+
+        // Re-initialize responsive tactical grid engine
+        tacticalGridEngine.initializeGrid(5, 5, _uiState.value.clues)
 
         startTurnTimer(turnDurationSeconds)
     }

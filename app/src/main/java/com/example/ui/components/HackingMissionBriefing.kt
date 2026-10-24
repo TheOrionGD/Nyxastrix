@@ -280,7 +280,7 @@ fun HackingMissionBriefing(
             NeonGlitchButton(
                 text = CyberStrings.get("jack_in", language),
                 onClick = onStartBreach,
-                color = NeonGlitchColors.ElectricCyan,
+                color = NeonGlitchColors.NeonGreen,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),

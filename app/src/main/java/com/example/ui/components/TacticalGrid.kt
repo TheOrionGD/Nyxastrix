@@ -24,20 +24,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.engine.*
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.*
 
 /**
  * ============================================================================
- * TACTICAL GRID COMPOSABLE
+ * RESPONSIVE TACTICAL INVESTIGATION GRID
  *
- * Visualizes the 2D cyberpunk tactical matrix board where:
- * - Player units (Infiltrator, Probe, Relay) are positioned and maneuvered.
- * - Puzzle elements (Cipher Cores, Data Terminals, Memory Registers, ICE Sentinels)
- *   are positioned for interaction and cryptanalysis.
- * - Environmental hazards (Malware Glitches, Voltage Surges, ICE Traps) occupy
- *   contested sectors.
- * - Features neon cyans, deep purples, coordinate headers, and glowing selection rings.
+ * Visualizes the responsive matrix board driven by TacticalGridPuzzleEngine:
+ * - StateFlow-driven cell states (FOG, SCANNED, PROBED, SOLVED, HAZARD)
+ * - Proximity signal radar tracking hidden investigation clues
+ * - Player maneuver and investigative actions (Probe, Forensics, Sweep, Disarm)
+ * - Earthy Green system palette: Charcoal Blue, Dark Slate, Deep Teal, Muted Teal, Ash Grey
  * ============================================================================
  */
 @Composable
@@ -47,6 +46,7 @@ fun TacticalGrid(
     onCellClicked: ((GridPosition) -> Unit)? = null
 ) {
     val state by gameStateViewModel.uiState.collectAsState()
+    val engineState by gameStateViewModel.gridEngineState.collectAsState()
     val isPlayerTurn = state.currentPhase == TurnPhase.PLAYER_TURN
 
     // Animated glow pulse for selected unit & active grid scanlines
@@ -226,11 +226,14 @@ fun TacticalGrid(
                                     (Math.abs(selectedUnit.position.x - x) + Math.abs(selectedUnit.position.y - y) == 1) &&
                                     puzzleElementHere?.type != PuzzleElementType.FIREWALL_BARRIER
 
+                            val engineCell = engineState.getCell(pos)
+
                             TacticalGridCell(
                                 position = pos,
                                 unit = unitHere,
                                 puzzleElement = puzzleElementHere,
                                 hazard = hazardHere,
+                                engineCell = engineCell,
                                 isSelected = isSelected,
                                 isMoveTarget = isMoveTarget,
                                 pulseAlpha = pulseAlpha,
@@ -270,6 +273,7 @@ fun TacticalGrid(
         Spacer(modifier = Modifier.height(10.dp))
         TacticalInspectorPanel(
             state = state,
+            engineState = engineState,
             gameStateViewModel = gameStateViewModel
         )
 
@@ -462,6 +466,7 @@ private fun TacticalSkillsPanel(
 
 /**
  * Individual Tactical Grid Cell
+ * Supports real-time state flow tracking from TacticalGridPuzzleEngine.
  */
 @Composable
 private fun TacticalGridCell(
@@ -469,6 +474,7 @@ private fun TacticalGridCell(
     unit: TacticalUnit?,
     puzzleElement: TacticalPuzzleElement?,
     hazard: GridHazard?,
+    engineCell: TacticalCellState? = null,
     isSelected: Boolean,
     isMoveTarget: Boolean,
     pulseAlpha: Float,
@@ -479,23 +485,29 @@ private fun TacticalGridCell(
     val rowLabel = (position.y + 1).toString()
     val coordText = "$colLabel$rowLabel"
 
+    val isSolved = engineCell?.isSolved == true || puzzleElement?.isSolved == true
+    val hasHazard = engineCell?.hasActiveHazard == true || hazard != null
+    val isScanned = engineCell?.status == CellDiscoveryStatus.SCANNED
+    val isProbed = engineCell?.status == CellDiscoveryStatus.PROBED
+
     val cellBorderColor = when {
-        isSelected -> ColorNeonCyanBright
-        isMoveTarget -> ColorNeonCyan.copy(alpha = pulseAlpha)
-        hazard != null -> ColorCyberDanger.copy(alpha = 0.7f)
-        puzzleElement != null && !puzzleElement.isSolved -> ColorPurpleBright.copy(alpha = 0.5f)
-        unit != null -> ColorNeonCyan.copy(alpha = 0.8f)
-        else -> ColorDeepPurpleBorder.copy(alpha = 0.4f)
+        isSelected -> ColorCyberTeal
+        isMoveTarget -> ColorNeonGreen.copy(alpha = pulseAlpha)
+        hasHazard -> ColorCrimsonRed.copy(alpha = 0.9f)
+        isSolved -> ColorCyberTeal
+        isScanned -> ColorDarkSlateBorderHighlight
+        unit != null -> ColorCyberTeal
+        else -> ColorDarkSlateBorder
     }
 
     val cellBackground = when {
-        isSelected -> ColorDeepPurpleContainer
-        isMoveTarget -> ColorDeepPurpleContainer.copy(alpha = 0.6f)
-        hazard != null -> Color(0xFF280A15)
-        puzzleElement != null && puzzleElement.isSolved -> ColorDeepPurpleDarkest
-        puzzleElement != null -> Color(0xFF1F1238)
-        unit != null -> Color(0xFF10182E)
-        else -> ColorDeepPurpleVoid
+        isSelected -> ColorDarkSlateElevated
+        isMoveTarget -> ColorDarkSlateElevated
+        hasHazard -> ColorCrimsonRedContainer
+        isSolved -> ColorCyberTealContainer
+        isScanned -> ColorDarkSlate
+        unit != null -> ColorDarkSlateElevated
+        else -> ColorVoidBlack
     }
 
     Box(
@@ -512,8 +524,9 @@ private fun TacticalGridCell(
                 contentDescription = buildString {
                     append("Grid sector $coordText. ")
                     if (unit != null) append("Occupied by ${unit.name}. ")
-                    if (puzzleElement != null) append("Contains ${puzzleElement.name}, ${if (puzzleElement.isSolved) "solved" else "unsolved"}. ")
-                    if (hazard != null) append("Hazard: ${hazard.hazardType.displayName}. ")
+                    if (isSolved) append("Clue authenticated and solved. ")
+                    if (engineCell != null) append("Status: ${engineCell.status.name}. ")
+                    if (hasHazard) append("Active hazard anomaly. ")
                 }
             },
         contentAlignment = Alignment.Center
@@ -523,7 +536,7 @@ private fun TacticalGridCell(
             text = coordText,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontSize = 8.sp,
-                color = ColorTextMuted.copy(alpha = 0.45f),
+                color = ColorAshGrey.copy(alpha = 0.5f),
                 fontFamily = ShareTechMonoFontFamily
             ),
             modifier = Modifier
@@ -531,7 +544,7 @@ private fun TacticalGridCell(
                 .padding(2.dp)
         )
 
-        // Cell Center Content (Priority: Unit > Puzzle Element > Hazard > Move Pip)
+        // Cell Center Content (Priority: Unit > Solved > Hazard > Probed > Scanned > Move Pip)
         when {
             unit != null -> {
                 Column(
@@ -540,56 +553,52 @@ private fun TacticalGridCell(
                 ) {
                     Text(
                         text = unit.unitType.iconGlyph,
-                        fontSize = 18.sp,
-                        color = if (unit.isSelected) ColorNeonCyanBright else ColorNeonCyan
+                        fontSize = 17.sp,
+                        color = if (unit.isSelected) ColorAshGrey else ColorMutedTeal
                     )
                     Text(
                         text = unit.name.take(4).uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 8.sp,
                             fontWeight = FontWeight.Bold,
-                            color = ColorNeonCyanBright
+                            color = ColorAshGrey
                         ),
                         maxLines = 1
                     )
                 }
             }
 
-            puzzleElement != null -> {
+            isSolved -> {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = if (puzzleElement.isSolved) "✓" else puzzleElement.type.iconGlyph,
+                        text = "✓",
                         fontSize = 17.sp,
-                        color = if (puzzleElement.isSolved) ColorNeonAcidGreen else when (puzzleElement.type) {
-                            PuzzleElementType.CIPHER_CORE -> ColorPurpleBright
-                            PuzzleElementType.DATA_NODE -> ColorNeonCyan
-                            PuzzleElementType.ICE_SENTINEL -> ColorCyberDanger
-                            PuzzleElementType.FIREWALL_BARRIER -> ColorWarningOrange
-                            PuzzleElementType.MEMORY_REGISTER -> ColorNeonAcidGreen
-                            PuzzleElementType.GLITCH_CONDUIT -> ColorPurplePrimary
-                        }
+                        fontWeight = FontWeight.Bold,
+                        color = ColorAshGrey
                     )
                     Text(
-                        text = puzzleElement.name.take(4).uppercase(),
+                        text = "SOLVED",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 7.sp,
-                            color = if (puzzleElement.isSolved) ColorNeonAcidGreen else ColorTextSecondary
+                            fontWeight = FontWeight.Bold,
+                            color = ColorMutedTeal
                         ),
                         maxLines = 1
                     )
                 }
             }
 
-            hazard != null -> {
+            hasHazard -> {
+                val hGlyph = engineCell?.hazardType?.glyph ?: hazard?.hazardType?.glyph ?: "☣"
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = hazard.hazardType.glyph,
+                        text = hGlyph,
                         fontSize = 16.sp,
                         color = ColorCyberDanger
                     )
@@ -603,13 +612,76 @@ private fun TacticalGridCell(
                 }
             }
 
+            isProbed && engineCell != null -> {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = engineCell.type.glyph,
+                        fontSize = 16.sp,
+                        color = ColorMutedTeal
+                    )
+                    Text(
+                        text = engineCell.type.displayName.take(4).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 7.sp,
+                            color = ColorAshGrey
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+
+            puzzleElement != null -> {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = puzzleElement.type.iconGlyph,
+                        fontSize = 16.sp,
+                        color = ColorMutedTeal
+                    )
+                    Text(
+                        text = puzzleElement.name.take(4).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 7.sp,
+                            color = ColorAshGrey
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+
+            isScanned && engineCell != null -> {
+                // Proximity Radar Feedback
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "⎔",
+                        fontSize = 15.sp,
+                        color = ColorMutedTeal.copy(alpha = pulseAlpha)
+                    )
+                    Text(
+                        text = "${(engineCell.signalProximity * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 7.sp,
+                            fontFamily = ShareTechMonoFontFamily,
+                            color = ColorMutedTeal
+                        )
+                    )
+                }
+            }
+
             isMoveTarget -> {
-                // Move indicator pip
                 Box(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(ColorNeonCyan.copy(alpha = pulseAlpha))
+                        .background(ColorMutedTeal.copy(alpha = pulseAlpha))
                 )
             }
         }
@@ -617,23 +689,26 @@ private fun TacticalGridCell(
 }
 
 /**
- * Inspector Panel showing details of selected cell, units, and puzzle elements.
+ * Inspector Panel showing details of selected cell, units, puzzle elements,
+ * and StateFlow-driven investigation actions.
  */
 @Composable
 private fun TacticalInspectorPanel(
     state: TacticalPuzzleUiState,
+    engineState: TacticalGridEngineState,
     gameStateViewModel: GameStateViewModel
 ) {
     val selectedPos = state.selectedCell
     val selectedUnit = state.selectedUnit
     val selectedPuzzle = state.puzzleElements.firstOrNull { it.position == selectedPos }
     val selectedHazard = state.activeHazards.firstOrNull { it.position == selectedPos }
+    val engineCell = selectedPos?.let { engineState.getCell(it) }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = ColorDeepPurpleElevated,
+        color = ColorDarkSlateGrey,
         shape = RoundedCornerShape(8.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, ColorDeepPurpleBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, ColorDeepTeal)
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
             if (selectedPos == null) {
@@ -645,15 +720,16 @@ private fun TacticalInspectorPanel(
                     Text(
                         text = "SELECT SECTOR OR UNIT TO DEPLOY ORDERS",
                         style = MaterialTheme.typography.bodySmall.copy(
-                            color = ColorTextMuted,
+                            color = ColorAshGrey.copy(alpha = 0.8f),
                             fontFamily = ShareTechMonoFontFamily
                         )
                     )
                     Text(
-                        text = "GRID: ${state.gridWidth}x${state.gridHeight}",
+                        text = "MATRIX: ${engineState.gridWidth}x${engineState.gridHeight}",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            color = ColorNeonCyan,
-                            fontSize = 9.sp
+                            color = ColorMutedTeal,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     )
                 }
@@ -666,20 +742,40 @@ private fun TacticalInspectorPanel(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "SECTOR [$colLabel$rowLabel]",
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontFamily = OrbitronFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            color = ColorNeonCyan
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "SECTOR [$colLabel$rowLabel]",
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontFamily = OrbitronFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                color = ColorAshGrey
+                            )
                         )
-                    )
+                        Surface(
+                            color = ColorDeepTeal,
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                text = engineCell?.status?.name ?: "ANALYZING",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 8.sp,
+                                    fontFamily = ShareTechMonoFontFamily,
+                                    color = ColorAshGrey,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
 
                     // Deselect button
                     Text(
                         text = "[CLEAR]",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            color = ColorTextMuted,
+                            color = ColorAshGrey.copy(alpha = 0.7f),
                             fontSize = 9.sp
                         ),
                         modifier = Modifier.clickable {
@@ -689,8 +785,37 @@ private fun TacticalInspectorPanel(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
+                // Real-time Proximity Radar Telemetry
+                if (engineCell != null && engineCell.signalProximity > 0f) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "RADAR SIGNAL: ${(engineCell.signalProximity * 100).toInt()}%",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = ColorMutedTeal,
+                                fontFamily = ShareTechMonoFontFamily,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                        LinearProgressIndicator(
+                            progress = { engineCell.signalProximity },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(2.dp)),
+                            color = ColorMutedTeal,
+                            trackColor = ColorCharcoalBlue
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                }
+
+                // Sector Investigation & Unit Details
                 when {
                     selectedUnit != null && selectedUnit.position == selectedPos -> {
                         Row(
@@ -702,23 +827,157 @@ private fun TacticalInspectorPanel(
                                 Text(
                                     text = "UNIT: ${selectedUnit.name} (${selectedUnit.unitType.displayName})",
                                     style = MaterialTheme.typography.bodySmall.copy(
-                                        color = ColorTextPrimary,
+                                        color = ColorAshGrey,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 )
                                 Text(
-                                    text = "HP: ${selectedUnit.health}/${selectedUnit.maxHealth} • Move Cost: ${selectedUnit.apCostToMove} AP",
-                                    style = MaterialTheme.typography.labelSmall.copy(color = ColorTextSecondary)
+                                    text = "HP: ${selectedUnit.health}/${selectedUnit.maxHealth} • Cost: ${selectedUnit.apCostToMove} AP",
+                                    style = MaterialTheme.typography.labelSmall.copy(color = ColorAshGrey.copy(alpha = 0.7f))
                                 )
                             }
-
                             Text(
                                 text = "TAP ADJACENT CELL TO MOVE",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    color = ColorNeonCyanBright,
+                                    color = ColorMutedTeal,
                                     fontSize = 9.sp
                                 )
                             )
+                        }
+                    }
+
+                    engineCell?.isSolved == true -> {
+                        Surface(
+                            color = ColorDeepTeal.copy(alpha = 0.6f),
+                            shape = RoundedCornerShape(4.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(6.dp)) {
+                                Text(
+                                    text = "✓ INTEL SECURED: ${engineCell.clueTitle ?: "Evidence Authenticated"}",
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        color = ColorAshGrey,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                )
+                                if (!engineCell.unlockedInsight.isNullOrEmpty()) {
+                                    Text(
+                                        text = engineCell.unlockedInsight,
+                                        style = MaterialTheme.typography.labelSmall.copy(color = ColorAshGreyLight)
+                                    )
+                                }
+                                Text(
+                                    text = "CHECKSUM: ${engineCell.forensicChecksum ?: "0xVERIFIED"}",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontFamily = ShareTechMonoFontFamily,
+                                        color = ColorMutedTeal,
+                                        fontSize = 8.sp
+                                    )
+                                )
+                            }
+                        }
+                    }
+
+                    engineCell != null && engineCell.hasActiveHazard -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "⚠ ACTIVE HAZARD: ${engineCell.hazardType?.displayName} (-${engineCell.hazardDamage} HP)",
+                                style = MaterialTheme.typography.bodySmall.copy(color = ColorCrimsonRed, fontWeight = FontWeight.Bold)
+                            )
+                            Button(
+                                onClick = { gameStateViewModel.disarmGridHazard(selectedPos) },
+                                enabled = state.actionPoints >= 1 && state.currentPhase == TurnPhase.PLAYER_TURN,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ColorCrimsonRed,
+                                    contentColor = Color.White
+                                ),
+                                shape = RoundedCornerShape(4.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(26.dp)
+                            ) {
+                                Text("DISARM [1 AP]", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
+                            }
+                        }
+                    }
+
+                    engineCell != null && engineCell.isClueCell && engineCell.status == CellDiscoveryStatus.PROBED -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "CLUE NODE: ${engineCell.clueTitle}",
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        color = ColorOffWhite,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                )
+                                Text(
+                                    text = "CATEGORY: ${engineCell.clueCategory?.name ?: "INTEL"}",
+                                    style = MaterialTheme.typography.labelSmall.copy(color = ColorCyberTeal)
+                                )
+                            }
+                            Button(
+                                onClick = { gameStateViewModel.openForensicQuestion(selectedPos) },
+                                enabled = state.actionPoints >= 1 && state.currentPhase == TurnPhase.PLAYER_TURN,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ColorNeonGreen,
+                                    contentColor = ColorVoidBlack
+                                ),
+                                shape = RoundedCornerShape(4.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(26.dp)
+                            ) {
+                                Text("DECRYPT [1 AP]", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
+                            }
+                        }
+                    }
+
+                    engineCell?.status == CellDiscoveryStatus.FOG_COVERED || engineCell?.status == CellDiscoveryStatus.SCANNED -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "UNPROBED SECTOR: Proximity telemetry active.",
+                                style = MaterialTheme.typography.bodySmall.copy(color = ColorCoolGray)
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Button(
+                                    onClick = { gameStateViewModel.probeGridSector(selectedPos) },
+                                    enabled = state.actionPoints >= 1 && state.currentPhase == TurnPhase.PLAYER_TURN,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = ColorNeonGreen,
+                                        contentColor = ColorVoidBlack
+                                    ),
+                                    shape = RoundedCornerShape(4.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                                    modifier = Modifier.height(26.dp)
+                                ) {
+                                    Text("PROBE [1 AP]", style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp, fontWeight = FontWeight.Bold))
+                                }
+                                Button(
+                                    onClick = { gameStateViewModel.sweepGridRadar(selectedPos) },
+                                    enabled = state.actionPoints >= 1 && state.currentPhase == TurnPhase.PLAYER_TURN,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = ColorDarkSlateElevated,
+                                        contentColor = ColorCyberTeal
+                                    ),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, ColorDarkSlateBorder),
+                                    shape = RoundedCornerShape(4.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
+                                    modifier = Modifier.height(26.dp)
+                                ) {
+                                    Text("SWEEP [1 AP]", style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp))
+                                }
+                            }
                         }
                     }
 
@@ -732,55 +991,199 @@ private fun TacticalInspectorPanel(
                                 Text(
                                     text = "${selectedPuzzle.type.displayName}: ${selectedPuzzle.name}",
                                     style = MaterialTheme.typography.bodySmall.copy(
-                                        color = if (selectedPuzzle.isSolved) ColorNeonAcidGreen else ColorPurpleBright,
+                                        color = ColorOffWhite,
                                         fontWeight = FontWeight.Bold
                                     )
                                 )
                                 Text(
-                                    text = if (selectedPuzzle.isSolved) "STATUS: DECRYPTED & COMPROMISED" else selectedPuzzle.description,
-                                    style = MaterialTheme.typography.labelSmall.copy(color = ColorTextSecondary),
+                                    text = if (selectedPuzzle.isSolved) "STATUS: DECRYPTED" else selectedPuzzle.description,
+                                    style = MaterialTheme.typography.labelSmall.copy(color = ColorCoolGray),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-
                             if (!selectedPuzzle.isSolved) {
                                 Button(
                                     onClick = { gameStateViewModel.interactWithElement(selectedPuzzle.id) },
                                     enabled = state.actionPoints >= 1 && state.currentPhase == TurnPhase.PLAYER_TURN,
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = ColorDeepPurpleContainer,
-                                        contentColor = ColorNeonCyan
+                                        containerColor = ColorNeonGreen,
+                                        contentColor = ColorVoidBlack
                                     ),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, ColorNeonCyan.copy(alpha = 0.6f)),
                                     shape = RoundedCornerShape(4.dp),
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                     modifier = Modifier.height(26.dp)
                                 ) {
-                                    Text(
-                                        "HACK [1 AP]",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp)
-                                    )
+                                    Text("HACK [1 AP]", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold))
                                 }
                             }
                         }
                     }
 
-                    selectedHazard != null -> {
-                        Text(
-                            text = "⚠ ENVIRONMENTAL HAZARD: ${selectedHazard.hazardType.displayName} (-${selectedHazard.damage} HP on entry)",
-                            style = MaterialTheme.typography.bodySmall.copy(color = ColorCyberDanger)
-                        )
-                    }
-
                     else -> {
-                        Text(
-                            text = "EMPTY MEMORY REGISTER. Ready for unit relocation or probe deployment.",
-                            style = MaterialTheme.typography.bodySmall.copy(color = ColorTextSecondary)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "CLEAR SECTOR: No hostile ICE or anomalies.",
+                                style = MaterialTheme.typography.bodySmall.copy(color = ColorCoolGray)
+                            )
+                            Button(
+                                onClick = { gameStateViewModel.sweepGridRadar(selectedPos) },
+                                enabled = state.actionPoints >= 1 && state.currentPhase == TurnPhase.PLAYER_TURN,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ColorDarkSlateElevated,
+                                    contentColor = ColorCyberTeal
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, ColorDarkSlateBorder),
+                                shape = RoundedCornerShape(4.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(26.dp)
+                            ) {
+                                Text("SWEEP [1 AP]", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp))
+                            }
+                        }
                     }
                 }
             }
+        }
+
+        // ====================================================================
+        // FORENSIC INVESTIGATION QUESTION MODAL (Mapped from 100-Question Bank)
+        // ====================================================================
+        if (engineState.activeQuestion != null) {
+            val activeQ = engineState.activeQuestion!!
+            AlertDialog(
+                onDismissRequest = { gameStateViewModel.dismissForensicQuestion() },
+                containerColor = ColorDarkSlate,
+                shape = RoundedCornerShape(12.dp),
+                tonalElevation = 6.dp,
+                modifier = Modifier.border(1.5.dp, ColorCyberTeal, RoundedCornerShape(12.dp)),
+                title = {
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "FORENSIC INTERROGATION",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    color = ColorOffWhite,
+                                    fontFamily = OrbitronFontFamily,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                            Text(
+                                text = activeQ.category,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = ColorCyberTeal,
+                                    fontFamily = ShareTechMonoFontFamily,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+                        Text(
+                            text = activeQ.forensicChecksum,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = ColorCoolGrayMuted,
+                                fontSize = 9.sp,
+                                fontFamily = ShareTechMonoFontFamily
+                            )
+                        )
+                    }
+                },
+                text = {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = activeQ.question,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = ColorOffWhite,
+                                lineHeight = 18.sp
+                            )
+                        )
+
+                        Text(
+                            text = "SELECT MAPPED SOLUTION TO AUTHENTICATE CLUE [1 AP]:",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = ColorCoolGray,
+                                fontSize = 9.sp,
+                                fontFamily = ShareTechMonoFontFamily
+                            )
+                        )
+
+                        activeQ.options.forEachIndexed { optIndex, optionText ->
+                            Button(
+                                onClick = {
+                                    gameStateViewModel.submitForensicAnswer(optIndex)
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ColorDarkSlateElevated,
+                                    contentColor = ColorCoolGray
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, ColorDarkSlateBorder),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "${('A' + optIndex)}. ",
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            color = ColorNeonGreen,
+                                            fontFamily = ShareTechMonoFontFamily,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    )
+                                    Text(
+                                        text = optionText,
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            color = ColorOffWhite
+                                        ),
+                                        maxLines = 2
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            selectedPos?.let { pos -> gameStateViewModel.analyzeGridForensics(pos) }
+                            gameStateViewModel.dismissForensicQuestion()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ColorNeonGreen,
+                            contentColor = ColorVoidBlack
+                        ),
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            text = "DIRECT OVERRIDE [1 AP]",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { gameStateViewModel.dismissForensicQuestion() }
+                    ) {
+                        Text(
+                            text = "DISMISS",
+                            style = MaterialTheme.typography.labelSmall.copy(color = ColorCoolGray)
+                        )
+                    }
+                }
+            )
         }
     }
 }

@@ -1,11 +1,14 @@
 package com.example.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -17,87 +20,82 @@ import com.example.R
 
 /**
  * ============================================================================
- * CYBERPUNK PALETTE SYSTEM: NEON CYANS & DEEP PURPLES
- * Think. Adapt. Survive.
+ * NYXAPSE GLOBAL THEME & TYPOGRAPHY SYSTEM
  *
- * Implements high-voltage neon cyans (#00F0FF, #67F6FF, #00ADB5) contrasted
- * against layered deep purple abyssal surfaces (#07040D, #0E081C, #181033, #281850).
+ * Fully supports Dynamic Light and Dark themes, Telegram-inspired transitions,
+ * and the Liquid Glass design architecture.
  * ============================================================================
  */
 
-// --- Neon Cyans ---
-val ColorNeonCyan = Color(0xFF00F0FF)           // Primary electric cyan
-val ColorNeonCyanBright = Color(0xFF67F6FF)     // Bright glowing cyan text / highlight
-val ColorNeonCyanDim = Color(0xFF00ADB5)        // Subdued tactical cyan
-val ColorNeonCyanDark = Color(0xFF00545C)       // Deep cyan container / shadow
-val ColorNeonCyanGlow = Color(0x3300F0FF)       // Cyan glow halo
+// Legacy token aliases to prevent breakages
+val ColorCharcoalBlueSystem = GlassPrimaryBackgroundDark
+val ColorNeonCyan = GlassDeepMaroonBright
+val ColorNeonCyanBright = GlassSecondaryRed
+val ColorNeonCyanDim = GlassDeepMaroon
+val ColorNeonCyanDark = GlassCharcoalSurfaceDark
+val ColorNeonCyanGlow = GlassRedGlow
 
-// --- Deep Purples ---
-val ColorDeepPurpleDarkest = Color(0xFF07040D)  // Abyssal background void
-val ColorDeepPurpleVoid = Color(0xFF0E081C)     // Primary surface background
-val ColorDeepPurpleSurface = Color(0xFF140D2A)  // Panel / card surface
-val ColorDeepPurpleElevated = Color(0xFF1D133B) // Elevated card / modal surface
-val ColorDeepPurpleContainer = Color(0xFF281850)// Deep purple action container
-val ColorDeepPurpleBorder = Color(0xFF3F267A)   // Deep purple tactical outline
-val ColorDeepPurpleHighlight = Color(0xFF5A36A8)// Purple border highlight
-val ColorPurplePrimary = Color(0xFF8B5CF6)      // Electric violet
-val ColorPurpleBright = Color(0xFFA78BFA)       // Soft lavender violet
-val ColorPurpleDeep = Color(0xFF5B21B6)         // Rich deep purple
+val ColorDeepPurpleDarkest = GlassPrimaryBackgroundDark
+val ColorDeepPurpleVoid = GlassCharcoalSurfaceDark
+val ColorDeepPurpleSurface = GlassCharcoalSurfaceDark
+val ColorDeepPurpleElevated = GlassCharcoalElevatedDark
+val ColorDeepPurpleContainer = GlassSecondaryBackgroundDark
+val ColorDeepPurpleBorder = GlassBorderDark
+val ColorDeepPurpleHighlight = GlassBorderRedHighlight
 
-// --- Tactical Accents ---
-val ColorNeonAcidGreen = Color(0xFFB8F500)      // Active / Success / Trace
-val ColorCyberDanger = Color(0xFFFF2A55)        // Threat / Damage / Intrusion
-val ColorWarningOrange = Color(0xFFFFB020)      // Warning / Alert
-val ColorTextPrimary = Color(0xFFF4F4F8)        // Primary text
-val ColorTextSecondary = Color(0xFFB4B4CE)      // Secondary cool grey-purple
-val ColorTextMuted = Color(0xFF707090)          // Muted text
-val ColorTextDisabled = Color(0xFF484858)
+val ColorPurplePrimary = GlassPrimaryRed
+val ColorPurpleBright = GlassSecondaryRed
+val ColorPurpleDeep = GlassDeepMaroonBright
+val ColorNeonAcidGreen = GlassPrimaryRed
 
-// --- Backwards Compatibility Aliases ---
-val ColorBackground = ColorDeepPurpleDarkest
-val ColorSurface = ColorDeepPurpleVoid
-val ColorElevatedSurface = ColorDeepPurpleElevated
-val ColorBorder = ColorDeepPurpleBorder
-val ColorPrimary = ColorPurplePrimary
-val ColorPrimaryBright = ColorPurpleBright
-val ColorSuccess = ColorNeonAcidGreen
-val ColorWarning = ColorWarningOrange
-val ColorDanger = ColorCyberDanger
+val ColorCyberDanger = GlassPrimaryRed
+val ColorWarningOrange = GlassSecondaryRed
+val ColorTextPrimary = GlassTextPrimaryDark
+val ColorTextSecondary = GlassTextSecondaryDark
+val ColorTextMuted = GlassTextMutedDark
+val ColorTextDisabled = GlassTextDisabledDark
 
-val NyxBackground = ColorBackground
-val NyxSurface = ColorSurface
-val NyxElevatedSurface = ColorElevatedSurface
-val NyxBorder = ColorBorder
-val NyxBorderHighlight = ColorDeepPurpleHighlight
+val ColorBackground: Color = GlassPrimaryBackgroundDark
+val ColorSurface: Color = GlassCharcoalSurfaceDark
+val ColorElevatedSurface: Color = GlassCharcoalElevatedDark
+val ColorBorder: Color = GlassBorderDark
+val ColorPrimary: Color = GlassPrimaryRed
+val ColorPrimaryBright: Color = GlassSecondaryRed
+val ColorSuccess: Color = GlassPrimaryRed
+val ColorWarning: Color = GlassSecondaryRed
+val ColorDanger: Color = GlassPrimaryRed
 
-val NyxPrimary = ColorPrimary
-val NyxPrimaryBright = ColorPrimaryBright
-val NyxPrimaryDark = ColorPurpleDeep
+val NyxBackground: Color = GlassPrimaryBackgroundDark
+val NyxSurface: Color = GlassCharcoalSurfaceDark
+val NyxElevatedSurface: Color = GlassCharcoalElevatedDark
+val NyxBorder: Color = GlassBorderDark
+val NyxBorderHighlight: Color = GlassBorderRedHighlight
 
-val NyxSuccess = ColorSuccess
-val NyxSuccessDark = Color(0xFF729900)
+val NyxPrimary: Color = GlassPrimaryRed
+val NyxPrimaryBright: Color = GlassSecondaryRed
+val NyxPrimaryDark: Color = GlassDeepMaroonBright
 
-val NyxWarning = ColorWarning
-val NyxDanger = ColorDanger
+val NyxSuccess: Color = GlassPrimaryRed
+val NyxSuccessDark: Color = GlassDeepMaroon
 
-val NyxTextPrimary = ColorTextPrimary
-val NyxTextSecondary = ColorTextSecondary
-val NyxTextMuted = ColorTextMuted
-val NyxTextDisabled = ColorTextDisabled
+val NyxWarning: Color = GlassSecondaryRed
+val NyxDanger: Color = GlassPrimaryRed
 
-// 3D Space Particle Spectrum
-val ParticleSoftViolet = Color(0xFFA78BFA)
-val ParticleElectricViolet = Color(0xFF8B5CF6)
-val ParticleAcidGreen = Color(0xFFB8F500)
-val ParticleDistantGray = Color(0xFF70707A)
-val ParticleExtremelyDistant = Color(0xFF3A3A42)
+val NyxTextPrimary: Color = GlassTextPrimaryDark
+val NyxTextSecondary: Color = GlassTextSecondaryDark
+val NyxTextMuted: Color = GlassTextMutedDark
+val NyxTextDisabled: Color = GlassTextDisabledDark
+
+// 3D Space Particle Spectrum (White Particle Effect as requested)
+val ParticleSoftViolet = Color.White                      // Pure White (#FFFFFF)
+val ParticleElectricViolet = Color(0xFFF5F5F5)            // High-luminance white (#F5F5F5)
+val ParticleAcidGreen = Color.White                       // Pure White (#FFFFFF)
+val ParticleDistantGray = Color(0xCCFFFFFF)               // Luminous White with 80% opacity
+val ParticleExtremelyDistant = Color(0x80FFFFFF)          // Distant White with 50% opacity
 
 /**
  * ============================================================================
- * GLITCH-INSPIRED & CYBERPUNK TYPOGRAPHY
- * Rubik Glitch: Glitched display headers
- * Orbitron: Sci-fi headlines and tactical telemetry
- * Share Tech Mono: Monospaced terminal logs and body data
+ * TYPOGRAPHY
  * ============================================================================
  */
 val RubikGlitchFontFamily = FontFamily(
@@ -116,51 +114,51 @@ val ShareTechMonoFontFamily = FontFamily(
 val CyberpunkTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = RubikGlitchFontFamily,
-        fontWeight = FontWeight.Black,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        letterSpacing = 1.2.sp,
-        color = ColorNeonCyan
+        fontWeight = FontWeight.Normal,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
+        letterSpacing = 1.sp,
+        color = Color.Unspecified
     ),
     displayMedium = TextStyle(
         fontFamily = RubikGlitchFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Normal,
         fontSize = 26.sp,
         lineHeight = 32.sp,
-        letterSpacing = 1.sp,
-        color = ColorNeonCyan
+        letterSpacing = 0.5.sp,
+        color = Color.Unspecified
     ),
     displaySmall = TextStyle(
         fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
-        letterSpacing = 1.sp,
-        color = ColorNeonCyanBright
+        letterSpacing = 0.5.sp,
+        color = Color.Unspecified
     ),
     headlineLarge = TextStyle(
         fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
         lineHeight = 26.sp,
-        letterSpacing = 0.8.sp,
-        color = ColorTextPrimary
+        letterSpacing = 0.5.sp,
+        color = Color.Unspecified
     ),
     headlineMedium = TextStyle(
         fontFamily = OrbitronFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 17.sp,
-        lineHeight = 22.sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
         letterSpacing = 0.5.sp,
-        color = ColorTextPrimary
+        color = Color.Unspecified
     ),
     headlineSmall = TextStyle(
         fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.5.sp,
-        color = ColorTextPrimary
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        letterSpacing = 0.3.sp,
+        color = Color.Unspecified
     ),
     titleLarge = TextStyle(
         fontFamily = OrbitronFontFamily,
@@ -168,7 +166,7 @@ val CyberpunkTypography = Typography(
         fontSize = 16.sp,
         lineHeight = 22.sp,
         letterSpacing = 0.5.sp,
-        color = ColorNeonCyan
+        color = Color.Unspecified
     ),
     titleMedium = TextStyle(
         fontFamily = OrbitronFontFamily,
@@ -176,7 +174,7 @@ val CyberpunkTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 18.sp,
         letterSpacing = 0.3.sp,
-        color = ColorTextPrimary
+        color = Color.Unspecified
     ),
     titleSmall = TextStyle(
         fontFamily = OrbitronFontFamily,
@@ -184,7 +182,7 @@ val CyberpunkTypography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.2.sp,
-        color = ColorTextSecondary
+        color = Color.Unspecified
     ),
     bodyLarge = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
@@ -192,7 +190,7 @@ val CyberpunkTypography = Typography(
         fontSize = 15.sp,
         lineHeight = 22.sp,
         letterSpacing = 0.3.sp,
-        color = ColorTextPrimary
+        color = Color.Unspecified
     ),
     bodyMedium = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
@@ -200,7 +198,7 @@ val CyberpunkTypography = Typography(
         fontSize = 13.sp,
         lineHeight = 18.sp,
         letterSpacing = 0.2.sp,
-        color = ColorTextSecondary
+        color = Color.Unspecified
     ),
     bodySmall = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
@@ -208,7 +206,7 @@ val CyberpunkTypography = Typography(
         fontSize = 11.sp,
         lineHeight = 15.sp,
         letterSpacing = 0.2.sp,
-        color = ColorTextMuted
+        color = Color.Unspecified
     ),
     labelLarge = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
@@ -216,7 +214,7 @@ val CyberpunkTypography = Typography(
         fontSize = 13.sp,
         lineHeight = 16.sp,
         letterSpacing = 1.sp,
-        color = ColorNeonCyan
+        color = Color.Unspecified
     ),
     labelMedium = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
@@ -224,7 +222,7 @@ val CyberpunkTypography = Typography(
         fontSize = 11.sp,
         lineHeight = 14.sp,
         letterSpacing = 0.8.sp,
-        color = ColorTextSecondary
+        color = Color.Unspecified
     ),
     labelSmall = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
@@ -232,89 +230,106 @@ val CyberpunkTypography = Typography(
         fontSize = 9.sp,
         lineHeight = 12.sp,
         letterSpacing = 0.5.sp,
-        color = ColorTextMuted
+        color = Color.Unspecified
     )
 )
 
 /**
  * ============================================================================
- * CYBERPUNK COLOR SCHEME
- * Deep purples for foundational dark void geometry,
- * Neon cyans for high-impact tactical focal elements and energy links.
+ * MATERIAL 3 COLOR SCHEMES
  * ============================================================================
  */
-val CyberpunkColorScheme: ColorScheme = darkColorScheme(
-    primary = ColorNeonCyan,                          // Neon Cyan (#00F0FF)
-    onPrimary = ColorDeepPurpleDarkest,              // Dark on neon cyan
-    primaryContainer = ColorDeepPurpleContainer,      // Deep purple container (#281850)
-    onPrimaryContainer = ColorNeonCyanBright,        // Neon cyan on purple container
-    inversePrimary = ColorNeonCyanBright,
-    secondary = ColorPurpleBright,                    // Glowing purple / soft violet (#A78BFA)
-    onSecondary = ColorDeepPurpleDarkest,
-    secondaryContainer = Color(0xFF381F6D),           // Deep purple secondary container
-    onSecondaryContainer = Color(0xFFE9D8FD),
-    tertiary = ColorNeonAcidGreen,                    // Neon Acid Green tertiary accent (#B8F500)
-    onTertiary = ColorDeepPurpleDarkest,
-    tertiaryContainer = Color(0xFF253300),
-    onTertiaryContainer = ColorNeonAcidGreen,
-    background = ColorDeepPurpleDarkest,              // Abyssal deep purple background (#07040D)
-    onBackground = ColorTextPrimary,
-    surface = ColorDeepPurpleVoid,                    // Deep purple surface (#0E081C)
-    onSurface = ColorTextPrimary,
-    surfaceVariant = ColorDeepPurpleElevated,         // Deep purple elevated (#1D133B)
-    onSurfaceVariant = ColorTextSecondary,
+val TacticalDarkColorScheme: ColorScheme = darkColorScheme(
+    primary = GlassPrimaryRed,                      // Primary red accent (#FF3B45)
+    onPrimary = Color(0xFF242424),                  // Charcoal text on filled red button
+    primaryContainer = GlassDeepMaroon,             // Dark maroon container (#3B0A16)
+    onPrimaryContainer = GlassPrimaryRed,           // Red text
+    inversePrimary = GlassSecondaryRed,
+    secondary = GlassDeepMaroon,                    // Dark maroon (#3B0A16)
+    onSecondary = GlassPrimaryRed,                  // Red text
+    secondaryContainer = GlassCharcoalElevatedDark,
+    onSecondaryContainer = GlassTextPrimaryDark,
+    tertiary = GlassDeepMaroonBright,
+    onTertiary = GlassPrimaryRed,
+    tertiaryContainer = GlassSecondaryBackgroundDark,
+    onTertiaryContainer = GlassTextPrimaryDark,
+    background = GlassPrimaryBackgroundDark,        // Charcoal (#242424)
+    onBackground = GlassTextPrimaryDark,            // Red text (#FF3B45)
+    surface = GlassCharcoalSurfaceDark,             // Charcoal surface (#242424)
+    onSurface = GlassTextPrimaryDark,               // Red text (#FF3B45)
+    surfaceVariant = GlassCharcoalElevatedDark,
+    onSurfaceVariant = GlassTextSecondaryDark,      // Red secondary (#FF6B74)
     surfaceTint = Color.Transparent,
-    outline = ColorDeepPurpleBorder,                  // Deep purple border (#3F267A)
-    outlineVariant = ColorDeepPurpleHighlight,
-    error = ColorCyberDanger,                         // Cyber threat red (#FF2A55)
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFF4A0818),
-    onErrorContainer = Color(0xFFFF6B85),
-    scrim = ColorDeepPurpleDarkest,
-    surfaceBright = ColorDeepPurpleElevated,
-    surfaceDim = ColorDeepPurpleVoid,
-    surfaceContainer = ColorDeepPurpleSurface,
-    surfaceContainerHigh = ColorDeepPurpleElevated,
-    surfaceContainerHighest = ColorDeepPurpleContainer,
-    surfaceContainerLow = Color(0xFF0A0515),
-    surfaceContainerLowest = ColorDeepPurpleDarkest
+    outline = GlassBorderDark,                      // Dark maroon border (#3B0A16)
+    outlineVariant = GlassBorderMaroon,             // Dark maroon (#3B0A16)
+    error = GlassPrimaryRed,
+    onError = Color(0xFF242424),
+    errorContainer = GlassDeepMaroon,
+    onErrorContainer = GlassSecondaryRed,
+    scrim = Color(0xFF242424)
 )
 
-// Legacy alias for app-wide references
-val NyxColorScheme: ColorScheme = CyberpunkColorScheme
+val TacticalLightColorScheme: ColorScheme = lightColorScheme(
+    primary = GlassPrimaryRed,                      // Primary red accent (#FF3B45)
+    onPrimary = Color(0xFF242424),                  // Charcoal text on filled red button
+    primaryContainer = GlassDeepMaroon,             // Dark maroon container (#3B0A16)
+    onPrimaryContainer = GlassPrimaryRed,
+    inversePrimary = GlassSecondaryRed,
+    secondary = GlassDeepMaroon,
+    onSecondary = GlassPrimaryRed,
+    secondaryContainer = GlassCharcoalElevatedLight,
+    onSecondaryContainer = GlassTextPrimaryLight,
+    tertiary = GlassDeepMaroonBright,
+    onTertiary = GlassPrimaryRed,
+    tertiaryContainer = GlassSecondaryBackgroundLight,
+    onTertiaryContainer = GlassTextPrimaryLight,
+    background = GlassPrimaryBackgroundLight,       // Adjusted charcoal background (#2E2E2E)
+    onBackground = GlassTextPrimaryLight,           // Red text (#FF3B45)
+    surface = GlassCharcoalSurfaceLight,            // Charcoal surface (#303030)
+    onSurface = GlassTextPrimaryLight,              // Red text (#FF3B45)
+    surfaceVariant = GlassCharcoalElevatedLight,
+    onSurfaceVariant = GlassTextSecondaryLight,     // Red secondary (#FF6B74)
+    surfaceTint = Color.Transparent,
+    outline = GlassBorderLight,                     // Dark maroon border (#3B0A16)
+    outlineVariant = GlassDeepMaroon,               // Dark maroon (#3B0A16)
+    error = GlassPrimaryRed,
+    onError = Color(0xFF242424),
+    errorContainer = GlassDeepMaroon,
+    onErrorContainer = GlassSecondaryRed,
+    scrim = Color(0xFF242424)
+)
 
-/**
- * Extended color tokens for specialized tactical HUD, game elements,
- * and the 3D space particle environment.
- */
+val TacticalVoidColorScheme: ColorScheme = TacticalDarkColorScheme
+val CyberpunkColorScheme: ColorScheme = TacticalDarkColorScheme
+val EarthyGreenColorScheme: ColorScheme = TacticalDarkColorScheme
+val NyxColorScheme: ColorScheme = TacticalDarkColorScheme
+
 data class NyxExtendedColors(
-    val background: Color = ColorDeepPurpleDarkest,
-    val surface: Color = ColorDeepPurpleVoid,
-    val elevatedSurface: Color = ColorDeepPurpleElevated,
-    val border: Color = ColorDeepPurpleBorder,
-    val borderHighlight: Color = ColorDeepPurpleHighlight,
-    val primary: Color = ColorNeonCyan,
-    val primaryBright: Color = ColorNeonCyanBright,
-    val success: Color = ColorNeonAcidGreen,
+    val background: Color = GlassPrimaryBackgroundDark,
+    val surface: Color = GlassCharcoalSurfaceDark,
+    val elevatedSurface: Color = GlassCharcoalElevatedDark,
+    val border: Color = GlassBorderDark,
+    val borderHighlight: Color = GlassBorderRedHighlight,
+    val primary: Color = GlassPrimaryRed,
+    val primaryBright: Color = GlassSecondaryRed,
+    val success: Color = GlassPrimaryRed,
     val warning: Color = ColorWarningOrange,
-    val danger: Color = ColorCyberDanger,
-    val textPrimary: Color = ColorTextPrimary,
-    val textSecondary: Color = ColorTextSecondary,
-    val textMuted: Color = ColorTextMuted,
-    // Cyberpunk Neon Cyans & Deep Purples
-    val neonCyan: Color = ColorNeonCyan,
-    val neonCyanBright: Color = ColorNeonCyanBright,
-    val neonCyanDim: Color = ColorNeonCyanDim,
-    val neonCyanGlow: Color = ColorNeonCyanGlow,
-    val deepPurpleDarkest: Color = ColorDeepPurpleDarkest,
-    val deepPurpleVoid: Color = ColorDeepPurpleVoid,
-    val deepPurpleSurface: Color = ColorDeepPurpleSurface,
-    val deepPurpleElevated: Color = ColorDeepPurpleElevated,
-    val deepPurpleContainer: Color = ColorDeepPurpleContainer,
-    val deepPurpleBorder: Color = ColorDeepPurpleBorder,
-    val purplePrimary: Color = ColorPurplePrimary,
-    val purpleBright: Color = ColorPurpleBright,
-    // 3D Space Particle Spectrum
+    val danger: Color = GlassPrimaryRed,
+    val textPrimary: Color = GlassTextPrimaryDark,
+    val textSecondary: Color = GlassTextSecondaryDark,
+    val textMuted: Color = GlassTextMutedDark,
+    val neonCyan: Color = GlassDeepMaroonBright,
+    val neonCyanBright: Color = GlassSecondaryRed,
+    val neonCyanDim: Color = GlassDeepMaroon,
+    val neonCyanGlow: Color = GlassRedGlow,
+    val deepPurpleDarkest: Color = GlassPrimaryBackgroundDark,
+    val deepPurpleVoid: Color = GlassCharcoalSurfaceDark,
+    val deepPurpleSurface: Color = GlassCharcoalSurfaceDark,
+    val deepPurpleElevated: Color = GlassCharcoalElevatedDark,
+    val deepPurpleContainer: Color = GlassSecondaryBackgroundDark,
+    val deepPurpleBorder: Color = GlassBorderDark,
+    val purplePrimary: Color = GlassPrimaryRed,
+    val purpleBright: Color = GlassSecondaryRed,
     val particleSoftViolet: Color = ParticleSoftViolet,
     val particleElectricViolet: Color = ParticleElectricViolet,
     val particleAcidGreen: Color = ParticleAcidGreen,
@@ -326,22 +341,108 @@ val LocalNyxColors = staticCompositionLocalOf { NyxExtendedColors() }
 
 @Composable
 fun NyxapseTheme(
+    appearanceSettings: AppearanceSettings = AppearanceSettings(),
     content: @Composable () -> Unit
 ) {
-    CompositionLocalProvider(LocalNyxColors provides NyxExtendedColors()) {
-        MaterialTheme(
-            colorScheme = CyberpunkColorScheme,
-            typography = CyberpunkTypography,
-            content = content
+    val systemDark = isSystemInDarkTheme()
+    val isDark = when (appearanceSettings.themeMode) {
+        AppThemeMode.SYSTEM -> systemDark
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.DARK -> true
+    }
+
+    val targetGlassColors = if (isDark) GlassColors.Dark else GlassColors.Light
+    val transitionDuration = when (appearanceSettings.animationIntensity) {
+        AnimationIntensity.REDUCED -> 0
+        AnimationIntensity.BALANCED -> 260
+        AnimationIntensity.EXPRESSIVE -> 340
+    }
+
+    // Telegram-inspired smooth color interpolation
+    val animatedGlassColors = rememberAnimatedGlassColors(
+        targetColors = targetGlassColors,
+        durationMs = if (appearanceSettings.interfaceAnimationsEnabled) transitionDuration else 0
+    )
+
+    val colorScheme = if (isDark) TacticalDarkColorScheme else TacticalLightColorScheme
+    val extendedColors = remember(isDark, animatedGlassColors) {
+        NyxExtendedColors(
+            background = animatedGlassColors.background,
+            surface = animatedGlassColors.surface,
+            elevatedSurface = animatedGlassColors.elevatedSurface,
+            border = animatedGlassColors.border,
+            borderHighlight = animatedGlassColors.borderHighlight,
+            primary = animatedGlassColors.primaryAccent,
+            primaryBright = animatedGlassColors.secondaryAccent,
+            textPrimary = animatedGlassColors.textPrimary,
+            textSecondary = animatedGlassColors.textSecondary,
+            textMuted = animatedGlassColors.textMuted
         )
+    }
+
+    CompositionLocalProvider(
+        LocalGlassColors provides animatedGlassColors,
+        LocalAppearancePreferences provides appearanceSettings,
+        LocalThemeMode provides appearanceSettings.themeMode,
+        LocalNyxColors provides extendedColors
+    ) {
+        TelegramThemeTransition(
+            isDark = isDark,
+            reducedMotion = !appearanceSettings.interfaceAnimationsEnabled || appearanceSettings.animationIntensity == AnimationIntensity.REDUCED,
+            durationMs = transitionDuration
+        ) {
+            MaterialTheme(
+                colorScheme = colorScheme,
+                typography = CyberpunkTypography,
+                content = content
+            )
+        }
     }
 }
 
-// Convenient accessor for app-wide theme tokens
 object NyxTheme {
     val colors: NyxExtendedColors
         @Composable
         get() = LocalNyxColors.current
+    val glass: GlassColors
+        @Composable
+        get() = LocalGlassColors.current
+    val typography: Typography
+        @Composable
+        get() = MaterialTheme.typography
+}
+
+/**
+ * ============================================================================
+ * CENTRALIZED LIQUID GLASS THEME PROVIDER
+ *
+ * Implements a global 'Liquid Glass' theme system using:
+ * - Translucent charcoal (#242424) surfaces
+ * - Dark maroon (#3B0A16) borders and outlines
+ * - Red (#FF3B45) typography for headers, labels, descriptions, and content
+ * Applied globally to all UI components using Material 3's Theme system.
+ * ============================================================================
+ */
+@Composable
+fun LiquidGlassThemeProvider(
+    appearanceSettings: AppearanceSettings = AppearanceSettings(),
+    content: @Composable () -> Unit
+) {
+    NyxapseTheme(
+        appearanceSettings = appearanceSettings,
+        content = content
+    )
+}
+
+object LiquidGlassTheme {
+    val colors: GlassColors
+        @Composable
+        get() = LocalGlassColors.current
+
+    val colorScheme: ColorScheme
+        @Composable
+        get() = MaterialTheme.colorScheme
+
     val typography: Typography
         @Composable
         get() = MaterialTheme.typography

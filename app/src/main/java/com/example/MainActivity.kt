@@ -27,7 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.datastore.AppearancePreferencesDataStore
 import com.example.data.datastore.DataStoreManager
+import com.example.ui.components.RandomizedDigitalGlitchOverlay
 import com.example.ui.navigation.NyxapseApp
 import com.example.ui.theme.*
 
@@ -39,7 +41,10 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = android.graphics.Color.BLACK
         window.decorView.setBackgroundColor(android.graphics.Color.BLACK)
         setContent {
-            NyxapseTheme {
+            val appearanceStore = remember { AppearancePreferencesDataStore.getInstance(applicationContext) }
+            val appearanceSettings by appearanceStore.settingsFlow.collectAsState(initial = appearanceStore.settingsState.value)
+
+            LiquidGlassThemeProvider(appearanceSettings = appearanceSettings) {
                 val dataStoreManager = remember { DataStoreManager.getInstance(applicationContext) }
                 val isDataStoreReady by dataStoreManager.isInitializedFlow.collectAsState()
 
@@ -48,12 +53,20 @@ class MainActivity : ComponentActivity() {
                     dataStoreManager.loadInitialState()
                 }
 
+                val glass = LocalGlassColors.current
+
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = NyxBackground
+                    color = glass.background
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         NyxapseApp()
+
+                        // Subtle Randomized Digital Glitch Overlay
+                        RandomizedDigitalGlitchOverlay(
+                            enabled = appearanceSettings.glitchOverlayEnabled,
+                            reducedMotion = !appearanceSettings.interfaceAnimationsEnabled || appearanceSettings.animationIntensity == AnimationIntensity.REDUCED
+                        )
 
                         // Tactical loading overlay that prevents UI flashes with default stats
                         AnimatedVisibility(

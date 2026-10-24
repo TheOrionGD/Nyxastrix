@@ -8,6 +8,17 @@ import android.os.VibratorManager
 
 class HapticManager(private val context: Context) {
 
+    companion object {
+        @Volatile
+        private var INSTANCE: HapticManager? = null
+
+        fun getInstance(context: Context): HapticManager {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: HapticManager(context.applicationContext).also { INSTANCE = it }
+            }
+        }
+    }
+
     private val vibrator: Vibrator? by lazy {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
@@ -15,6 +26,38 @@ class HapticManager(private val context: Context) {
         } else {
             @Suppress("DEPRECATION")
             context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+    }
+
+    fun click(enabled: Boolean = true) = tap(enabled)
+
+    fun selectionChange(enabled: Boolean = true) {
+        if (!enabled || vibrator?.hasVibrator() != true) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator?.vibrate(8)
+        }
+    }
+
+    fun actionExecuted(enabled: Boolean = true) {
+        if (!enabled || vibrator?.hasVibrator() != true) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator?.vibrate(25)
+        }
+    }
+
+    fun breachAlert(enabled: Boolean = true) {
+        if (!enabled || vibrator?.hasVibrator() != true) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 80, 50, 80, 50, 120), -1))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator?.vibrate(180)
         }
     }
 

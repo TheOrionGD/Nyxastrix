@@ -9,13 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.DailyChallengeEntity
 import com.example.domain.model.DailyChallenge
+import com.example.engine.HapticManager
+import com.example.engine.TacticalNotificationManager
 import com.example.ui.components.*
 import com.example.ui.theme.*
 
@@ -118,15 +121,16 @@ fun DailyChallengeScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp)) {
                             Text(text = "TIME LIMIT", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                            Text(text = "${challenge.timeLimitSeconds}s", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorWarningOrange))
+                            Text(text = "${challenge.timeLimitSeconds}s", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorWarningOrange), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        Column(horizontalAlignment = Alignment.End) {
+                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1.5f, fill = false)) {
                             Text(text = "REWARDS", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                            Text(text = "+${challenge.xpReward} XP / +${challenge.creditsReward} CR", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen))
+                            Text(text = "+${challenge.xpReward} XP / +${challenge.creditsReward} CR", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -154,9 +158,14 @@ fun DailyChallengeScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            val context = LocalContext.current
             NyxButton(
                 text = if (isCompleted) "REPLAY DAILY OPERATION" else "INITIATE DAILY OPERATION",
-                onClick = onLaunchChallenge,
+                onClick = {
+                    HapticManager.getInstance(context).actionExecuted()
+                    TacticalNotificationManager.getInstance(context).postDailyProtocolAlert(challenge.title)
+                    onLaunchChallenge()
+                },
                 variant = if (isCompleted) NyxButtonVariant.PRIMARY else NyxButtonVariant.SUCCESS,
                 modifier = Modifier.fillMaxWidth(),
                 testTag = "launch_daily_challenge_button"

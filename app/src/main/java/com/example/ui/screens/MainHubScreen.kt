@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.content.GameContent
@@ -65,29 +66,33 @@ fun MainHubScreen(
             .statusBarsPadding()
             .verticalScroll(scrollState)
     ) {
+        val glass = LocalGlassColors.current
+
         // TOP HUD HEADER
         Surface(
-            color = NyxSurface,
+            color = glass.background.copy(alpha = if (glass.isDark) 0.85f else 0.95f),
             modifier = Modifier.fillMaxWidth(),
-            border = androidx.compose.foundation.BorderStroke(1.dp, NyxBorder)
+            border = androidx.compose.foundation.BorderStroke(1.dp, glass.border)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { onNavigateToAgent() }
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .clickable { onNavigateToAgent() }
                 ) {
                     Box(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(NyxElevatedSurface)
-                            .border(1.5.dp, NyxPrimary, CircleShape),
+                            .background(glass.elevatedSurface)
+                            .border(1.5.dp, glass.primaryAccent, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -95,26 +100,30 @@ fun MainHubScreen(
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontFamily = ShareTechMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorNeonAcidGreen
+                                color = glass.primaryAccent
                             )
                         )
                     }
                     Spacer(modifier = Modifier.width(12.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f, fill = false)) {
                         Text(
                             text = profile.callsign,
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorTextPrimary
-                            )
+                                color = glass.textPrimary
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "LEVEL ${profile.level} OPERATIVE",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = ShareTechMonoFontFamily,
-                                color = ColorNeonCyanBright
-                            )
+                                color = glass.secondaryAccent
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -122,9 +131,9 @@ fun MainHubScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(ColorDeepPurpleElevated)
-                            .border(1.dp, ColorDeepPurpleBorder, RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(glass.elevatedSurface)
+                            .border(1.dp, glass.border, RoundedCornerShape(8.dp))
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(
@@ -136,16 +145,16 @@ fun MainHubScreen(
                             )
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     IconButton(
                         onClick = onNavigateToSettings,
                         modifier = Modifier
-                            .size(38.dp)
+                            .size(48.dp)
                             .testTag("hub_settings_button")
                     ) {
                         Text(
                             text = "⚙",
-                            style = MaterialTheme.typography.titleLarge.copy(color = ColorNeonCyan)
+                            style = MaterialTheme.typography.titleLarge.copy(color = glass.primaryAccent)
                         )
                     }
                 }
@@ -216,12 +225,16 @@ fun MainHubScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .padding(end = 8.dp)
+                    ) {
                         Text(
                             text = "EST. REWARD",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = ShareTechMonoFontFamily,
-                                color = ColorTextMuted
+                                color = glass.textMuted
                             )
                         )
                         Text(
@@ -229,8 +242,10 @@ fun MainHubScreen(
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontFamily = ShareTechMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorNeonAcidGreen
-                            )
+                                color = glass.primaryAccent
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -330,7 +345,7 @@ fun MainHubScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // TACTICAL QUICK NAV ROW
+            // TACTICAL QUICK NAV ROWS (2x2 grid prevents button label clipping on narrow screens)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -347,6 +362,14 @@ fun MainHubScreen(
                     variant = NyxButtonVariant.GHOST,
                     modifier = Modifier.weight(1f)
                 )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 NyxButton(
                     text = "ACHIEVEMENTS",
                     onClick = onNavigateToAchievements,

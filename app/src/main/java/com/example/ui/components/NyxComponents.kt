@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -50,37 +52,59 @@ fun NyxButton(
     isLoading: Boolean = false,
     testTag: String = "nyx_button"
 ) {
+    val glass = LocalGlassColors.current
+    val appearance = LocalAppearancePreferences.current
+    val enableMotion = appearance.interfaceAnimationsEnabled && appearance.animationIntensity != AnimationIntensity.REDUCED
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && enabled && !isLoading && enableMotion) 0.96f else 1.0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "nyx_btn_scale"
+    )
+
     val bgColor = when (variant) {
-        NyxButtonVariant.PRIMARY -> ColorNeonCyan
-        NyxButtonVariant.SUCCESS -> ColorNeonAcidGreen
+        NyxButtonVariant.PRIMARY -> glass.primaryAccent
+        NyxButtonVariant.SUCCESS -> glass.primaryAccent
         NyxButtonVariant.WARNING -> ColorWarningOrange
-        NyxButtonVariant.DANGER -> ColorCyberDanger
+        NyxButtonVariant.DANGER -> GlassPrimaryRed
         NyxButtonVariant.GHOST -> Color.Transparent
     }
     val contentColor = when (variant) {
         NyxButtonVariant.PRIMARY,
-        NyxButtonVariant.SUCCESS,
-        NyxButtonVariant.WARNING -> ColorDeepPurpleDarkest
+        NyxButtonVariant.SUCCESS -> if (glass.isDark) Color(0xFF101010) else Color.White
+        NyxButtonVariant.WARNING -> Color(0xFF101010)
         NyxButtonVariant.DANGER -> Color.White
-        NyxButtonVariant.GHOST -> ColorNeonCyanBright
+        NyxButtonVariant.GHOST -> glass.primaryAccent
     }
     val borderStroke = when (variant) {
-        NyxButtonVariant.GHOST -> BorderStroke(1.dp, ColorNeonCyan.copy(alpha = 0.7f))
+        NyxButtonVariant.GHOST -> BorderStroke(1.dp, glass.primaryAccent.copy(alpha = 0.6f))
+        NyxButtonVariant.PRIMARY -> BorderStroke(1.dp, glass.secondaryAccent.copy(alpha = 0.45f))
         else -> null
     }
 
     Button(
         onClick = onClick,
+        interactionSource = interactionSource,
         modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .defaultMinSize(minHeight = 48.dp)
             .testTag(testTag),
         enabled = enabled && !isLoading,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = bgColor,
             contentColor = contentColor,
-            disabledContainerColor = ColorDeepPurpleElevated,
-            disabledContentColor = ColorTextDisabled
+            disabledContainerColor = glass.surface.copy(alpha = 0.35f),
+            disabledContentColor = glass.textMuted
         ),
         border = borderStroke,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
@@ -100,7 +124,8 @@ fun NyxButton(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(18.dp),
+                        tint = contentColor
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
@@ -109,8 +134,11 @@ fun NyxButton(
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp
-                    )
+                        letterSpacing = 1.1.sp,
+                        color = contentColor
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -120,35 +148,38 @@ fun NyxButton(
 @Composable
 fun NyxCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = NyxBorder,
-    backgroundColor: Color = NyxSurface,
-    shape: Shape = RoundedCornerShape(12.dp),
+    borderColor: Color? = null,
+    backgroundColor: Color? = null,
+    shape: Shape = RoundedCornerShape(16.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Card(
-        modifier = modifier.border(BorderStroke(1.dp, borderColor), shape),
+    val glass = LocalGlassColors.current
+    val actualBg = backgroundColor ?: glass.glassCardBackground
+    val actualBorder = borderColor ?: glass.border
+
+    LiquidGlassCard(
+        modifier = modifier,
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = backgroundColor)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            content = content
-        )
-    }
+        backgroundColor = actualBg,
+        borderColor = actualBorder,
+        content = content
+    )
 }
 
 @Composable
 fun NyxElevatedCard(
     modifier: Modifier = Modifier,
-    borderColor: Color = NyxBorderHighlight,
-    shape: Shape = RoundedCornerShape(12.dp),
+    borderColor: Color? = null,
+    shape: Shape = RoundedCornerShape(16.dp),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    NyxCard(
+    val glass = LocalGlassColors.current
+    val actualBorder = borderColor ?: glass.borderHighlight.copy(alpha = 0.5f)
+
+    LiquidGlassElevatedCard(
         modifier = modifier,
-        borderColor = borderColor,
-        backgroundColor = NyxElevatedSurface,
         shape = shape,
+        borderColor = actualBorder,
         content = content
     )
 }
@@ -314,16 +345,18 @@ fun NyxTopBar(
     onBackClick: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val glass = LocalGlassColors.current
+
     Surface(
-        color = ColorDeepPurpleVoid,
+        color = glass.background.copy(alpha = if (glass.isDark) 0.85f else 0.95f),
         modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, ColorDeepPurpleBorder)
+        border = BorderStroke(1.dp, glass.border)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -335,24 +368,24 @@ fun NyxTopBar(
                     IconButton(
                         onClick = onBackClick,
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(48.dp)
                             .testTag("nav_back_button")
                     ) {
                         Text(
                             text = "◄",
-                            style = MaterialTheme.typography.titleLarge.copy(color = ColorNeonCyan)
+                            style = MaterialTheme.typography.titleLarge.copy(color = glass.primaryAccent)
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                 }
-                Column {
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     Text(
                         text = title.uppercase(),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp,
-                            color = ColorTextPrimary
+                            color = glass.textPrimary
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

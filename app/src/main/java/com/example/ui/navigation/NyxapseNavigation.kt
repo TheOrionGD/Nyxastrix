@@ -2,6 +2,7 @@ package com.example.ui.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,8 @@ import com.example.ui.screens.*
 import com.example.ui.screens.campaign.*
 import com.example.ui.screens.onboarding.OnboardingFlow
 import com.example.ui.screens.puzzle.PuzzleScreen
+import com.example.ui.theme.AnimationIntensity
+import com.example.ui.theme.LocalAppearancePreferences
 import com.example.ui.theme.NyxBackground
 import com.example.ui.viewmodel.CampaignViewModel
 import com.example.ui.viewmodel.GameViewModel
@@ -84,9 +87,27 @@ fun NyxapseApp(
     var lastXpEarned by remember { mutableIntStateOf(0) }
     var lastCreditsEarned by remember { mutableIntStateOf(0) }
 
+    var lastNavTimestamp by remember { mutableLongStateOf(0L) }
+
     fun navigateTo(screen: NyxScreen) {
+        val now = System.currentTimeMillis()
+        if (now - lastNavTimestamp < 220L && screen == currentScreen) {
+            return
+        }
+        lastNavTimestamp = now
         previousScreen = currentScreen
         currentScreen = screen
+    }
+
+    val appearance = LocalAppearancePreferences.current
+    val animationsEnabled = appearance.interfaceAnimationsEnabled &&
+            appearance.screenTransitionsEnabled &&
+            appearance.animationIntensity != AnimationIntensity.REDUCED
+
+    val transitionDuration = when (appearance.animationIntensity) {
+        AnimationIntensity.EXPRESSIVE -> 360
+        AnimationIntensity.BALANCED -> 280
+        AnimationIntensity.REDUCED -> 0
     }
 
     Box(
@@ -97,23 +118,73 @@ fun NyxapseApp(
         // Persistent 3D Space Particle Environment
         SpaceParticleBackground(
             modifier = Modifier.fillMaxSize(),
-            particleCount = 140,
+            particleCount = 180,
             enableSensors = true,
             enableTouchRipples = true
         )
 
-        when (currentScreen) {
-            NyxScreen.SPLASH -> {
-                SplashScreen(
-                    onSplashComplete = {
-                        if (playerProfile.isTutorialCompleted) {
-                            currentScreen = NyxScreen.MAIN_HUB
-                        } else {
-                            currentScreen = NyxScreen.ONBOARDING
-                        }
+        AnimatedContent(
+            targetState = currentScreen,
+            transitionSpec = {
+                if (!animationsEnabled || transitionDuration <= 0) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else if (initialState == NyxScreen.SPLASH || targetState == NyxScreen.SPLASH || initialState == NyxScreen.ONBOARDING) {
+                    (fadeIn(animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)) +
+                            scaleIn(initialScale = 0.94f, animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)))
+                        .togetherWith(
+                            fadeOut(animationSpec = tween(transitionDuration / 2, easing = LinearEasing))
+                        )
+                } else {
+                    val isBack = targetState == NyxScreen.MAIN_HUB ||
+                            (targetState == NyxScreen.CAMPAIGN_MAP && initialState == NyxScreen.MISSION_BRIEFING) ||
+                            (targetState == NyxScreen.MISSION_BRIEFING && initialState == NyxScreen.EVIDENCE_BOARD)
+
+                    if (isBack) {
+                        (slideInHorizontally(
+                            initialOffsetX = { fullWidth -> (-fullWidth * 0.22f).toInt() },
+                            animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                        ) + fadeIn(
+                            animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                        )).togetherWith(
+                            slideOutHorizontally(
+                                targetOffsetX = { fullWidth -> (fullWidth * 0.22f).toInt() },
+                                animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                            ) + fadeOut(
+                                animationSpec = tween(transitionDuration / 2, easing = LinearEasing)
+                            )
+                        )
+                    } else {
+                        (slideInHorizontally(
+                            initialOffsetX = { fullWidth -> (fullWidth * 0.22f).toInt() },
+                            animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                        ) + fadeIn(
+                            animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                        )).togetherWith(
+                            slideOutHorizontally(
+                                targetOffsetX = { fullWidth -> (-fullWidth * 0.22f).toInt() },
+                                animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                            ) + fadeOut(
+                                animationSpec = tween(transitionDuration / 2, easing = LinearEasing)
+                            )
+                        )
                     }
-                )
-            }
+                }
+            },
+            label = "NyxScreenAnimatedContent",
+            modifier = Modifier.fillMaxSize()
+        ) { targetScreen ->
+            when (targetScreen) {
+                NyxScreen.SPLASH -> {
+                    SplashScreen(
+                        onSplashComplete = {
+                            if (playerProfile.isTutorialCompleted) {
+                                navigateTo(NyxScreen.MAIN_HUB)
+                            } else {
+                                navigateTo(NyxScreen.ONBOARDING)
+                            }
+                        }
+                    )
+                }
 
             NyxScreen.ONBOARDING -> {
                 OnboardingFlow(
@@ -358,4 +429,5 @@ fun NyxapseApp(
             }
         }
     }
+}
 }

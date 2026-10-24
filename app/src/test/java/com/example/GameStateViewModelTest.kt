@@ -255,25 +255,20 @@ class GameStateViewModelTest {
     }
 
     @Test
-    fun testCyberpunkThemePaletteAndTypography() {
-        // Verify Neon Cyans
-        assertEquals(0xFF00F0FF, ColorNeonCyan.value.toLong().shr(32).and(0xFFFFFFFF))
-        assertEquals(0xFF67F6FF, ColorNeonCyanBright.value.toLong().shr(32).and(0xFFFFFFFF))
-
-        // Verify Deep Purples
-        assertEquals(0xFF07040D, ColorDeepPurpleDarkest.value.toLong().shr(32).and(0xFFFFFFFF))
-        assertEquals(0xFF0E081C, ColorDeepPurpleVoid.value.toLong().shr(32).and(0xFFFFFFFF))
-        assertEquals(0xFF281850, ColorDeepPurpleContainer.value.toLong().shr(32).and(0xFFFFFFFF))
-        assertEquals(0xFF3F267A, ColorDeepPurpleBorder.value.toLong().shr(32).and(0xFFFFFFFF))
+    fun testEarthyGreenThemePaletteAndTypography() {
+        // Verify Charcoal, Red Text, and Dark Maroon Palette
+        assertEquals(0xFF242424L, ColorCharcoal.value.toLong().shr(32).and(0xFFFFFFFF))
+        assertEquals(0xFF242424L, ColorCharcoalSurface.value.toLong().shr(32).and(0xFFFFFFFF))
+        assertEquals(0xFF3B0A16L, ColorDarkMaroon.value.toLong().shr(32).and(0xFFFFFFFF))
+        assertEquals(0xFFFF3B45L, ColorRedTextPrimary.value.toLong().shr(32).and(0xFFFFFFFF))
+        assertEquals(0xFFFF6B74L, ColorRedTextSecondary.value.toLong().shr(32).and(0xFFFFFFFF))
 
         // Verify ColorScheme mappings
-        assertEquals(ColorNeonCyan, CyberpunkColorScheme.primary)
-        assertEquals(ColorDeepPurpleDarkest, CyberpunkColorScheme.background)
-        assertEquals(ColorDeepPurpleVoid, CyberpunkColorScheme.surface)
-        assertEquals(ColorDeepPurpleContainer, CyberpunkColorScheme.primaryContainer)
-        assertEquals(ColorDeepPurpleBorder, CyberpunkColorScheme.outline)
+        assertEquals(ColorNeonRed, CyberpunkColorScheme.primary)
+        assertEquals(ColorCharcoal, CyberpunkColorScheme.background)
+        assertEquals(ColorCharcoalSurface, CyberpunkColorScheme.surface)
+        assertEquals(GlassBorderDark, CyberpunkColorScheme.outline)
 
-        // Verify Typography Font Families
         assertEquals(RubikGlitchFontFamily, CyberpunkTypography.displayLarge.fontFamily)
         assertEquals(RubikGlitchFontFamily, CyberpunkTypography.displayMedium.fontFamily)
         assertEquals(OrbitronFontFamily, CyberpunkTypography.headlineLarge.fontFamily)

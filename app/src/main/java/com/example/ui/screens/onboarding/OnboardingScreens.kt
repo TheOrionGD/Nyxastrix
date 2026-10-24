@@ -22,9 +22,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.engine.HapticManager
+import com.example.engine.TacticalNotificationManager
 import com.example.ui.components.*
 import com.example.ui.theme.*
 
@@ -32,6 +36,10 @@ import com.example.ui.theme.*
 fun OnboardingFlow(
     onComplete: (callsign: String, name: String, avatarIndex: Int) -> Unit
 ) {
+    val context = LocalContext.current
+    val hapticManager = remember { HapticManager.getInstance(context) }
+    val notificationManager = remember { TacticalNotificationManager.getInstance(context) }
+
     var step by remember { mutableIntStateOf(0) }
     var agentCallsign by remember { mutableStateOf("SPECTRE-7") }
     var agentName by remember { mutableStateOf("Agent Nyx") }
@@ -45,21 +53,49 @@ fun OnboardingFlow(
             .navigationBarsPadding()
     ) {
         when (step) {
-            0 -> WelcomeStep(onNext = { step = 1 })
-            1 -> GameConceptStep(onNext = { step = 2 }, onBack = { step = 0 })
+            0 -> WelcomeStep(onNext = {
+                hapticManager.click()
+                step = 1
+            })
+            1 -> GameConceptStep(
+                onNext = {
+                    hapticManager.click()
+                    step = 2
+                },
+                onBack = {
+                    hapticManager.selectionChange()
+                    step = 0
+                }
+            )
             2 -> CreateAgentStep(
                 callsign = agentCallsign,
                 name = agentName,
                 avatarIndex = selectedAvatar,
                 onCallsignChange = { agentCallsign = it },
                 onNameChange = { agentName = it },
-                onAvatarSelect = { selectedAvatar = it },
-                onNext = { step = 3 },
-                onBack = { step = 1 }
+                onAvatarSelect = {
+                    hapticManager.selectionChange()
+                    selectedAvatar = it
+                },
+                onNext = {
+                    hapticManager.click()
+                    step = 3
+                },
+                onBack = {
+                    hapticManager.selectionChange()
+                    step = 1
+                }
             )
             3 -> TutorialStep(
-                onFinish = { onComplete(agentCallsign, agentName, selectedAvatar) },
-                onBack = { step = 2 }
+                onFinish = {
+                    hapticManager.success()
+                    notificationManager.postAgentEnlisted(agentCallsign.ifBlank { "RECRUIT-1" })
+                    onComplete(agentCallsign, agentName, selectedAvatar)
+                },
+                onBack = {
+                    hapticManager.selectionChange()
+                    step = 2
+                }
             )
         }
     }
@@ -84,15 +120,15 @@ fun WelcomeStep(onNext: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(90.dp)
-                    .background(ColorElevatedSurface, RoundedCornerShape(20.dp))
-                    .border(2.dp, ColorNeonCyan, RoundedCornerShape(20.dp)),
+                    .background(ColorDarkSlateElevated, RoundedCornerShape(20.dp))
+                    .border(2.dp, ColorCyberTeal, RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "NX",
                     style = MaterialTheme.typography.displayLarge.copy(
                         fontFamily = OrbitronFontFamily,
-                        color = ColorNeonCyanBright
+                        color = ColorOffWhite
                     )
                 )
             }
@@ -105,7 +141,7 @@ fun WelcomeStep(onNext: () -> Unit) {
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 4.sp,
-                    color = ColorNeonCyan
+                    color = ColorOffWhite
                 )
             )
 
@@ -115,25 +151,29 @@ fun WelcomeStep(onNext: () -> Unit) {
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 2.sp,
-                    color = ColorNeonAcidGreen
+                    color = ColorNeonGreen
                 )
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
+            // Typewriter style for sentence in get started page
+            TypewriterText(
                 text = "A high-stakes tactical intelligence and cybernetic investigation game. Infiltrate rogue neural networks, decode intercepted transmissions, uncover classified evidence, and outmaneuver emergent artificial sentience.",
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontFamily = ShareTechMonoFontFamily,
-                    color = ColorTextSecondary,
+                    fontSize = 14.sp,
                     lineHeight = 22.sp
                 ),
-                textAlign = TextAlign.Center
+                color = ColorRedTextSecondary,
+                cursorColor = ColorRedTextPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 8.dp)
             )
         }
 
         NyxButton(
-            text = "INITIALIZE PROTOCOL",
+            text = "INITIALIZE PROTOCOL // GET STARTED",
             onClick = onNext,
             variant = NyxButtonVariant.PRIMARY,
             modifier = Modifier.fillMaxWidth(),
@@ -258,7 +298,7 @@ fun ConceptCard(
                 )
             }
             Spacer(modifier = Modifier.width(14.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium.copy(
@@ -429,7 +469,9 @@ fun CreateAgentStep(
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = ShareTechMonoFontFamily,
                                     color = if (isSelected) ColorTextPrimary else ColorTextMuted
-                                )
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

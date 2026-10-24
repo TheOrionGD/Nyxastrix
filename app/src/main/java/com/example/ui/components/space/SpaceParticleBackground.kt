@@ -18,6 +18,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import com.example.ui.theme.LocalGlassColors
 import com.example.ui.theme.NyxBackground
 import com.example.ui.theme.NyxSurface
 import kotlinx.coroutines.isActive
@@ -55,7 +56,7 @@ fun isReducedMotionEnabled(context: Context): Boolean {
 @Composable
 fun SpaceParticleBackground(
     modifier: Modifier = Modifier,
-    particleCount: Int = 140,
+    particleCount: Int = 180,
     enableSensors: Boolean = true,
     enableTouchRipples: Boolean = true,
     reducedMotion: Boolean = run {
@@ -150,6 +151,7 @@ fun SpaceParticleBackground(
                 } else Modifier
             )
     ) {
+        val glass = LocalGlassColors.current
         Canvas(modifier = Modifier.fillMaxSize()) {
             // Subscribe to state to trigger recomposition on 60 FPS frame tick
             @Suppress("UNUSED_VARIABLE")
@@ -158,12 +160,12 @@ fun SpaceParticleBackground(
             // Update viewport metrics if changed
             engine.updateDimensions(size.width, size.height, density)
 
-            // Deep tactical space background gradient (#08080A / #101014)
+            // Tactical ambient background gradient adapted to theme (Dark Maroon #3B0A16 into Charcoal #242424)
             drawRect(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        NyxSurface.copy(alpha = 0.55f),
-                        NyxBackground
+                        glass.borderMaroon.copy(alpha = if (glass.isDark) 0.40f else 0.25f),
+                        glass.background
                     ),
                     center = Offset(size.width * 0.5f, size.height * 0.45f),
                     radius = (size.width + size.height) * 0.45f
@@ -173,12 +175,12 @@ fun SpaceParticleBackground(
             // Render all 4 3D particle depth layers via Canvas
             engine.draw(this)
 
-            // Subtle dark tactical corner vignette to focus center tactical viewport
+            // Subtle tactical corner vignette
             drawRect(
                 brush = Brush.radialGradient(
                     colors = listOf(
                         Color.Transparent,
-                        NyxBackground.copy(alpha = 0.45f)
+                        glass.background.copy(alpha = if (glass.isDark) 0.45f else 0.15f)
                     ),
                     center = Offset(size.width * 0.5f, size.height * 0.5f),
                     radius = (size.width + size.height) * 0.48f

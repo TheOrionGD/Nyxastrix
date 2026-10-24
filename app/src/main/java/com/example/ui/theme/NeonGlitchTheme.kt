@@ -30,49 +30,76 @@ import kotlin.math.sin
 /**
  * ============================================================================
  * NEON-GLITCH UI THEME SYSTEM
- * High-Tech Cyberpunk Design System featuring:
- * - Ultra-dark void palette contrasting against vibrant neon cyans, acid greens, & magentas
- * - Hardware-accelerated scanline overlays & CRT phosphor raster beam animations
- * - Strict monospaced typography (Share Tech Mono) paired with sci-fi display fonts
+ *
+ * Color usage guide:
+ * UI element           Color          Hex
+ * Main background      Void black     #080B0F
+ * Cards and panels     Dark slate     #111820
+ * Primary actions      Neon green     #39FF14
+ * Secondary highlights Cyber teal     #00D9A6
+ * Critical alerts      Crimson red    #FF304F
+ * Body text            Cool gray      #A7B2C0
+ * Main headings        Off-white      #F3F6F8
+ *
+ * Design rule: Keep 75–80% of the interface dark, use neon green for interactive
+ * elements, and reserve red for genuine threats and critical events.
  * ============================================================================
  */
 
 object NeonGlitchColors {
-    // Ultra-dark palette
-    val VoidBlack = Color(0xFF030107)
-    val VoidDarkest = Color(0xFF07040E)
-    val VoidSurface = Color(0xFF0E081C)
-    val VoidElevated = Color(0xFF160D2C)
-    val VoidContainer = Color(0xFF221345)
-    val BorderSubtle = Color(0xFF381F6D)
-    val BorderGlow = Color(0xFF6B3BA7)
+    // Main background: Charcoal (#141417)
+    val VoidBlack = ColorCharcoal
+    val VoidDarkest = ColorCharcoal
 
-    // Radiant Neon Spectrum
-    val ElectricCyan = Color(0xFF00F0FF)
-    val ElectricCyanBright = Color(0xFF67F6FF)
-    val ElectricCyanDim = Color(0xFF00ADB5)
-    val ElectricCyanGlow = Color(0x4D00F0FF)
+    // Cards and panels: Dark charcoal (#1C1C21)
+    val VoidSurface = ColorCharcoalSurface
+    val VoidElevated = ColorCharcoalElevated
+    val VoidContainer = ColorCharcoalContainer
+    val BorderSubtle = ColorDarkMaroon
+    val BorderGlow = ColorDarkMaroonHighlight
 
-    val NeonAcidGreen = Color(0xFFB8F500)
-    val NeonAcidGreenBright = Color(0xFFD4FF4D)
-    val NeonAcidGreenGlow = Color(0x4DB8F500)
+    // Primary actions: Neon Red (#FF2A4D)
+    val NeonGreen = ColorNeonRed
+    val NeonGreenBright = ColorNeonRedBright
+    val NeonGreenDim = ColorNeonRedDim
+    val NeonGreenGlow = ColorNeonRedGlow
 
-    val NeonMagenta = Color(0xFFFF007F)
-    val NeonMagentaBright = Color(0xFFFF409F)
-    val NeonMagentaGlow = Color(0x4DFF007F)
+    // Secondary highlights: Dark Maroon Highlight (#7D1525)
+    val CyberTeal = ColorDarkMaroonHighlight
+    val CyberTealBright = ColorNeonRedBright
+    val CyberTealDim = ColorDarkMaroon
+    val CyberTealGlow = ColorDarkMaroonGlow
 
-    val NeonAmber = Color(0xFFFFB020)
-    val NeonAmberGlow = Color(0x4DFFB020)
+    // Critical alerts: Crimson red (#FF1744)
+    val CrimsonRed = ColorCrimsonRed
+    val CyberDanger = ColorCrimsonRed
+    val CyberDangerGlow = ColorCrimsonRedGlow
 
-    val CyberDanger = Color(0xFFFF2A55)
-    val CyberDangerGlow = Color(0x4DFF2A55)
+    // Backward-compatibility Aliases
+    val ElectricCyan = CyberTeal
+    val ElectricCyanBright = CyberTealBright
+    val ElectricCyanDim = CyberTealDim
+    val ElectricCyanGlow = CyberTealGlow
 
-    // Typography
-    val TextPrimary = Color(0xFFF4F4F8)
-    val TextSecondary = Color(0xFFB4B4CE)
-    val TextMuted = Color(0xFF707090)
-    val TextDisabled = Color(0xFF484858)
-    val PhosphorGreen = Color(0xFF39FF14)
+    val NeonAcidGreen = NeonGreen
+    val NeonAcidGreenBright = NeonGreenBright
+    val NeonAcidGreenGlow = NeonGreenGlow
+
+    val NeonMagenta = CyberTeal
+    val NeonMagentaBright = CyberTealBright
+    val NeonMagentaGlow = CyberTealGlow
+
+    val NeonAmber = Color(0xFFFF9100)
+    val NeonAmberGlow = Color(0x33FF9100)
+
+    // Typography: Red
+    val TextHeadings = ColorRedTextPrimary  // Main headings: Red (#FF2A4D)
+    val TextPrimary = ColorRedTextPrimary   // High contrast headings: Red
+    val TextBody = ColorRedTextSecondary      // Body text: Red (#FF6B81)
+    val TextSecondary = ColorRedTextSecondary // Body text: Red
+    val TextMuted = ColorRedTextMuted
+    val TextDisabled = ColorRedTextDisabled
+    val PhosphorGreen = NeonGreen
 }
 
 /**
@@ -85,7 +112,7 @@ val NeonGlitchTypography = Typography(
         fontSize = 32.sp,
         lineHeight = 38.sp,
         letterSpacing = 1.5.sp,
-        color = NeonGlitchColors.ElectricCyan
+        color = NeonGlitchColors.TextHeadings
     ),
     displayMedium = TextStyle(
         fontFamily = OrbitronFontFamily,
@@ -93,103 +120,103 @@ val NeonGlitchTypography = Typography(
         fontSize = 26.sp,
         lineHeight = 32.sp,
         letterSpacing = 1.2.sp,
-        color = NeonGlitchColors.ElectricCyan
+        color = NeonGlitchColors.TextHeadings
     ),
     displaySmall = TextStyle(
         fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
         letterSpacing = 1.sp,
-        color = NeonGlitchColors.ElectricCyanBright
+        color = NeonGlitchColors.TextHeadings
     ),
     headlineLarge = TextStyle(
         fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
         letterSpacing = 0.8.sp,
-        color = NeonGlitchColors.TextPrimary
+        color = NeonGlitchColors.TextHeadings
     ),
     headlineMedium = TextStyle(
         fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 17.sp,
+        fontSize = 16.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.5.sp,
-        color = NeonGlitchColors.TextPrimary
+        letterSpacing = 0.6.sp,
+        color = NeonGlitchColors.TextHeadings
     ),
     headlineSmall = TextStyle(
         fontFamily = OrbitronFontFamily,
         fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.5.sp,
+        color = NeonGlitchColors.TextHeadings
+    ),
+    titleLarge = TextStyle(
+        fontFamily = OrbitronFontFamily,
+        fontWeight = FontWeight.Bold,
         fontSize = 15.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.5.sp,
-        color = NeonGlitchColors.TextPrimary
-    ),
-    titleLarge = TextStyle(
-        fontFamily = ShareTechMonoFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        letterSpacing = 0.5.sp,
-        color = NeonGlitchColors.ElectricCyan
+        color = NeonGlitchColors.TextHeadings
     ),
     titleMedium = TextStyle(
-        fontFamily = ShareTechMonoFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
+        fontFamily = OrbitronFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
         lineHeight = 18.sp,
         letterSpacing = 0.4.sp,
-        color = NeonGlitchColors.TextPrimary
+        color = NeonGlitchColors.TextHeadings
     ),
     titleSmall = TextStyle(
-        fontFamily = ShareTechMonoFontFamily,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = OrbitronFontFamily,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.3.sp,
-        color = NeonGlitchColors.TextSecondary
+        color = NeonGlitchColors.TextBody
     ),
     bodyLarge = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.3.sp,
-        color = NeonGlitchColors.TextPrimary
+        color = NeonGlitchColors.TextBody
     ),
     bodyMedium = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
         letterSpacing = 0.2.sp,
-        color = NeonGlitchColors.TextSecondary
+        color = NeonGlitchColors.TextBody
     ),
     bodySmall = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
-        lineHeight = 15.sp,
+        fontSize = 10.sp,
+        lineHeight = 14.sp,
         letterSpacing = 0.2.sp,
         color = NeonGlitchColors.TextMuted
     ),
     labelLarge = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 13.sp,
+        fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 1.sp,
-        color = NeonGlitchColors.ElectricCyan
+        color = Color.Unspecified
     ),
     labelMedium = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 14.sp,
         letterSpacing = 0.8.sp,
-        color = NeonGlitchColors.TextSecondary
+        color = NeonGlitchColors.TextBody
     ),
     labelSmall = TextStyle(
         fontFamily = ShareTechMonoFontFamily,
@@ -200,12 +227,6 @@ val NeonGlitchTypography = Typography(
         color = NeonGlitchColors.TextMuted
     )
 )
-
-/**
- * ============================================================================
- * SCANLINE & NEON GLOW MODIFIERS
- * ============================================================================
- */
 
 /**
  * Draws animated scanlines and CRT rolling raster bars across any Composable.
@@ -240,7 +261,7 @@ fun Modifier.neonGlitchScanlines(
  * Applies a glowing neon border with an ambient outer blur layer.
  */
 fun Modifier.neonGlowBorder(
-    color: Color = NeonGlitchColors.ElectricCyan,
+    color: Color = NeonGlitchColors.CyberTeal,
     borderWidth: Dp = 1.5.dp,
     shape: Shape = RoundedCornerShape(6.dp)
 ): Modifier = this
@@ -257,7 +278,7 @@ fun Modifier.neonGlowBorder(
     }
 
 /**
- * Adds chromatic glitch shift (cyan / magenta fringe split) on interaction or glitch pulses.
+ * Adds chromatic glitch shift on interaction or glitch pulses.
  */
 fun Modifier.glitchChromaticShift(
     isGlitching: Boolean = false,
@@ -265,15 +286,13 @@ fun Modifier.glitchChromaticShift(
 ): Modifier = this.then(
     if (isGlitching) {
         Modifier.drawBehind {
-            // Magenta fringe shift
             drawRect(
-                color = NeonGlitchColors.NeonMagenta.copy(alpha = 0.18f),
+                color = NeonGlitchColors.CyberTeal.copy(alpha = 0.18f),
                 topLeft = Offset(-offsetAmount, 0f),
                 size = size
             )
-            // Cyan fringe shift
             drawRect(
-                color = NeonGlitchColors.ElectricCyan.copy(alpha = 0.18f),
+                color = NeonGlitchColors.NeonGreen.copy(alpha = 0.18f),
                 topLeft = Offset(offsetAmount, 0f),
                 size = size
             )
@@ -296,7 +315,7 @@ fun Modifier.glitchChromaticShift(
 @Composable
 fun NeonGlitchScanlineBox(
     modifier: Modifier = Modifier,
-    borderColor: Color = NeonGlitchColors.ElectricCyan,
+    borderColor: Color = NeonGlitchColors.CyberTeal,
     showBrackets: Boolean = true,
     showScanlines: Boolean = false,
     scanlineIntensity: Float = 0.12f,
@@ -304,8 +323,8 @@ fun NeonGlitchScanlineBox(
 ) {
     Box(
         modifier = modifier
-            .background(NeonGlitchColors.VoidDarkest, RoundedCornerShape(8.dp))
-            .border(1.dp, borderColor.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+            .background(NeonGlitchColors.VoidSurface, RoundedCornerShape(8.dp))
+            .border(1.dp, borderColor.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
             .then(if (showScanlines) Modifier.neonGlitchScanlines(intensity = scanlineIntensity) else Modifier)
             .then(
                 if (showBrackets) {
@@ -339,13 +358,14 @@ fun NeonGlitchScanlineBox(
 
 /**
  * High-tech cybernetic action button with glowing neon border and monospaced typography.
+ * Defaults to Neon green (#39FF14) for primary interactive actions.
  */
 @Composable
 fun NeonGlitchButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = NeonGlitchColors.ElectricCyan,
+    color: Color = NeonGlitchColors.NeonGreen,
     enabled: Boolean = true,
     testTag: String? = null
 ) {
@@ -357,7 +377,7 @@ fun NeonGlitchButton(
             .clip(RoundedCornerShape(6.dp))
             .clickable(enabled = enabled, interactionSource = interactionSource, indication = null, onClick = onClick)
             .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
-        color = if (enabled) color.copy(alpha = 0.15f) else NeonGlitchColors.VoidContainer,
+        color = if (enabled) color.copy(alpha = 0.18f) else NeonGlitchColors.VoidContainer,
         shape = RoundedCornerShape(6.dp),
         border = BorderStroke(
             1.5.dp,
@@ -383,12 +403,13 @@ fun NeonGlitchButton(
 
 /**
  * Monospaced status badge with pulsing neon status indicator.
+ * Defaults to Cyber teal (#00D9A6) for secondary highlights.
  */
 @Composable
 fun NeonGlitchBadge(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = NeonGlitchColors.ElectricCyan,
+    color: Color = NeonGlitchColors.CyberTeal,
     showPulsingDot: Boolean = true
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "badge_pulse")
@@ -442,7 +463,7 @@ fun NeonGlitchBadge(
 fun NeonGlitchWaveform(
     coherence: Float, // 0.0 to 1.0
     modifier: Modifier = Modifier,
-    waveColor: Color = NeonGlitchColors.ElectricCyan
+    waveColor: Color = NeonGlitchColors.CyberTeal
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "wave_anim")
     val phase by infiniteTransition.animateFloat(
@@ -459,7 +480,7 @@ fun NeonGlitchWaveform(
         modifier = modifier
             .fillMaxWidth()
             .height(36.dp)
-            .background(NeonGlitchColors.VoidDarkest)
+            .background(NeonGlitchColors.VoidSurface)
             .border(1.dp, waveColor.copy(alpha = 0.3f), RoundedCornerShape(4.dp))
     ) {
         val midY = size.height / 2f
