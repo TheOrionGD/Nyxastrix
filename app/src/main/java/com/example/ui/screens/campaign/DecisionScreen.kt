@@ -31,6 +31,7 @@ fun DecisionScreen(
     onConfirm: () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val glass = LocalGlassColors.current
 
     Column(
         modifier = Modifier
@@ -56,7 +57,7 @@ fun DecisionScreen(
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Black,
-                        color = ColorTextPrimary
+                        color = glass.textPrimary
                     )
                 )
 
@@ -67,7 +68,7 @@ fun DecisionScreen(
                         text = decision.narrativeContext,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontFamily = ShareTechMonoFontFamily,
-                            color = ColorTextSecondary,
+                            color = glass.textSecondary,
                             lineHeight = 22.sp
                         )
                     )
@@ -80,7 +81,7 @@ fun DecisionScreen(
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = ColorNeonCyanBright
+                        color = glass.secondaryAccent
                     )
                 )
 
@@ -88,14 +89,14 @@ fun DecisionScreen(
 
                 decision.options.forEach { option ->
                     val isSelected = selectedOption?.id == option.id
-                    val borderColor = if (isSelected) ColorNeonAcidGreen else ColorDeepPurpleBorder
+                    val borderColor = if (isSelected) glass.primaryAccent else glass.border
 
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 6.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) ColorDeepPurpleElevated else ColorDeepPurpleVoid)
+                            .background(if (isSelected) glass.elevatedSurface else glass.surface)
                             .border(1.5.dp, borderColor, RoundedCornerShape(10.dp))
                             .clickable { onSelectOption(option) }
                             .padding(14.dp)
@@ -112,13 +113,13 @@ fun DecisionScreen(
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontFamily = OrbitronFontFamily,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) ColorNeonAcidGreen else ColorTextPrimary
+                                        color = if (isSelected) glass.primaryAccent else glass.textPrimary
                                     )
                                 )
                                 NyxBadge(
                                     text = "+${option.bonusXp} XP / +${option.bonusCredits} CR",
-                                    color = if (isSelected) ColorNeonAcidGreen else ColorWarningOrange,
-                                    textColor = if (isSelected) ColorNeonAcidGreen else ColorWarningOrange
+                                    color = if (isSelected) glass.primaryAccent else glass.secondaryAccent,
+                                    textColor = if (isSelected) glass.primaryAccent else glass.secondaryAccent
                                 )
                             }
 
@@ -126,7 +127,7 @@ fun DecisionScreen(
 
                             Text(
                                 text = option.narrativeChoice,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextPrimary)
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textPrimary)
                             )
 
                             Spacer(modifier = Modifier.height(4.dp))
@@ -135,7 +136,7 @@ fun DecisionScreen(
                                 text = "Outcome: ${option.consequenceSummary}",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = ShareTechMonoFontFamily,
-                                    color = ColorTextSecondary
+                                    color = glass.textSecondary
                                 )
                             )
                         }

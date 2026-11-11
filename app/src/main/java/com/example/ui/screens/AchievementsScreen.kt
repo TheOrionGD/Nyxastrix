@@ -28,6 +28,7 @@ fun AchievementsScreen(
     onBack: () -> Unit
 ) {
     var selectedFilter by remember { mutableIntStateOf(0) } // 0: All, 1: Unlocked, 2: Locked
+    val glass = LocalGlassColors.current
 
     val unlockedCount = achievements.count { it.isUnlocked }
     val filteredList = when (selectedFilter) {
@@ -59,8 +60,8 @@ fun AchievementsScreen(
                 NyxHeaderTag(tag = "FIELD ACCOMPLISHMENTS")
                 NyxBadge(
                     text = "$unlockedCount / ${achievements.size} UNLOCKED",
-                    color = NyxSuccess,
-                    textColor = NyxSuccess
+                    color = glass.primaryAccent,
+                    textColor = glass.primaryAccent
                 )
             }
 
@@ -78,8 +79,8 @@ fun AchievementsScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(if (isSelected) NyxPrimary else NyxElevatedSurface)
-                                .border(1.dp, if (isSelected) NyxPrimaryBright else NyxBorder, RoundedCornerShape(8.dp))
+                                .background(if (isSelected) glass.primaryAccent else glass.surface)
+                                .border(1.dp, if (isSelected) glass.borderHighlight else glass.border, RoundedCornerShape(8.dp))
                                 .clickable { selectedFilter = index }
                                 .padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center
@@ -89,7 +90,7 @@ fun AchievementsScreen(
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontFamily = OrbitronFontFamily,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) ColorDeepPurpleDarkest else ColorTextSecondary
+                                    color = if (isSelected) glass.buttonText else glass.textSecondary
                                 )
                             )
                         }
@@ -113,7 +114,8 @@ fun AchievementsScreen(
 
 @Composable
 fun AchievementCard(achievement: Achievement) {
-    val borderColor = if (achievement.isUnlocked) ColorNeonAcidGreen else ColorDeepPurpleBorder
+    val glass = LocalGlassColors.current
+    val borderColor = if (achievement.isUnlocked) glass.primaryAccent.copy(alpha = 0.5f) else glass.border
 
     NyxElevatedCard(borderColor = borderColor) {
         Row(
@@ -126,13 +128,13 @@ fun AchievementCard(achievement: Achievement) {
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = if (achievement.isUnlocked) ColorTextPrimary else ColorTextMuted
+                    color = if (achievement.isUnlocked) glass.textPrimary else glass.textMuted
                 )
             )
             if (achievement.isUnlocked) {
-                NyxBadge(text = "UNLOCKED", color = ColorNeonAcidGreen, textColor = ColorNeonAcidGreen)
+                NyxBadge(text = "UNLOCKED", color = glass.primaryAccent, textColor = glass.primaryAccent)
             } else {
-                NyxBadge(text = "LOCKED", color = ColorTextMuted, textColor = ColorTextMuted)
+                NyxBadge(text = "LOCKED", color = glass.textMuted, textColor = glass.textMuted)
             }
         }
 
@@ -142,7 +144,7 @@ fun AchievementCard(achievement: Achievement) {
             text = achievement.description,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontFamily = ShareTechMonoFontFamily,
-                color = if (achievement.isUnlocked) ColorTextSecondary else ColorTextDisabled
+                color = if (achievement.isUnlocked) glass.textSecondary else glass.textDisabled
             )
         )
 
@@ -157,14 +159,14 @@ fun AchievementCard(achievement: Achievement) {
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = ColorWarningOrange
+                    color = glass.secondaryAccent
                 )
             )
             Text(
                 text = "[${achievement.iconCategory}]",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
-                    color = ColorNeonCyanDim
+                    color = glass.textMuted
                 )
             )
         }

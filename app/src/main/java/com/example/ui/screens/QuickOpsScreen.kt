@@ -30,6 +30,8 @@ fun QuickOpsScreen(
     onBack: () -> Unit
 ) {
     var selectedDifficulty by remember { mutableStateOf(ThreatLevel.NORMAL) }
+    var activeTutorialMode by remember { mutableStateOf<com.example.ui.components.tutorial.TutorialGameMode?>(null) }
+    val glass = LocalGlassColors.current
 
     val opsList = listOf(
         PuzzleType.SIGNAL_DECODE to "Isolate synthetic carrier harmonics and lock frequency.",
@@ -66,19 +68,19 @@ fun QuickOpsScreen(
                 ThreatLevel.values().forEach { threat ->
                     val isSelected = selectedDifficulty == threat
                     val color = when (threat) {
-                        ThreatLevel.EASY -> NyxSuccess
-                        ThreatLevel.NORMAL -> NyxPrimaryBright
-                        ThreatLevel.HARD -> NyxWarning
-                        ThreatLevel.EXTREME -> NyxDanger
+                        ThreatLevel.EASY -> glass.secondaryAccent
+                        ThreatLevel.NORMAL -> glass.primaryAccent
+                        ThreatLevel.HARD -> glass.secondaryAccent
+                        ThreatLevel.EXTREME -> glass.primaryAccent
                     }
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (isSelected) color.copy(alpha = 0.2f) else NyxElevatedSurface)
+                            .background(if (isSelected) color.copy(alpha = if (glass.isDark) 0.25f else 0.15f) else glass.surface)
                             .border(
                                 1.5.dp,
-                                if (isSelected) color else NyxBorder,
+                                if (isSelected) color else glass.border,
                                 RoundedCornerShape(8.dp)
                             )
                             .clickable { selectedDifficulty = threat }
@@ -90,7 +92,7 @@ fun QuickOpsScreen(
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) color else ColorTextSecondary
+                                color = if (isSelected) color else glass.textSecondary
                             )
                         )
                     }
@@ -107,14 +109,38 @@ fun QuickOpsScreen(
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
                 items(opsList) { (type, description) ->
+                    val tutorialMode = when (type) {
+                        PuzzleType.SIGNAL_DECODE -> com.example.ui.components.tutorial.TutorialGameMode.SIGNAL_DECODE
+                        PuzzleType.PACKET_ROUTE -> com.example.ui.components.tutorial.TutorialGameMode.PACKET_ROUTE
+                        PuzzleType.MEMORY_BREACH -> com.example.ui.components.tutorial.TutorialGameMode.MEMORY_BREACH
+                        PuzzleType.CIPHER_LAB -> com.example.ui.components.tutorial.TutorialGameMode.CIPHER_LAB
+                        PuzzleType.TERMINAL_CHALLENGE -> com.example.ui.components.tutorial.TutorialGameMode.TERMINAL_CHALLENGE
+                        PuzzleType.HACKING_TERMINAL -> com.example.ui.components.tutorial.TutorialGameMode.HACKING_TERMINAL
+                    }
                     QuickOpCard(
                         type = type,
                         description = description,
                         difficulty = selectedDifficulty,
+                        onShowTutorial = { activeTutorialMode = tutorialMode },
                         onLaunch = { onLaunchOp(type, selectedDifficulty) }
                     )
                 }
             }
+        }
+
+        // ANIMATED GAME TUTORIAL DIALOG
+        activeTutorialMode?.let { mode ->
+            com.example.ui.components.tutorial.AnimatedGameTutorialDialog(
+                initialMode = mode,
+                onDismiss = { activeTutorialMode = null },
+                onLaunchGame = {
+                    val pType = mode.puzzleType
+                    if (pType != null) {
+                        onLaunchOp(pType, selectedDifficulty)
+                    }
+                    activeTutorialMode = null
+                }
+            )
         }
     }
 }
@@ -124,10 +150,12 @@ fun QuickOpCard(
     type: PuzzleType,
     description: String,
     difficulty: ThreatLevel,
+    onShowTutorial: () -> Unit,
     onLaunch: () -> Unit
 ) {
+    val glass = LocalGlassColors.current
     NyxElevatedCard(
-        borderColor = ColorDeepPurpleHighlight,
+        borderColor = glass.border,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("quick_op_${type.name}")
@@ -142,7 +170,7 @@ fun QuickOpCard(
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = ColorTextPrimary
+                    color = glass.textPrimary
                 )
             )
             ThreatBadge(threatLevel = difficulty)
@@ -152,7 +180,7 @@ fun QuickOpCard(
 
         Text(
             text = description,
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -166,7 +194,7 @@ fun QuickOpCard(
                 text = "EST. DURATION: 45-60s",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
-                    color = ColorNeonCyanDim
+                    color = glass.textMuted
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -174,11 +202,18 @@ fun QuickOpCard(
                     .weight(1f, fill = false)
                     .padding(end = 8.dp)
             )
-            NyxButton(
-                text = "LAUNCH OP",
-                onClick = onLaunch,
-                variant = NyxButtonVariant.PRIMARY
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NyxButton(
+                    text = "TUTORIAL",
+                    onClick = onShowTutorial,
+                    variant = NyxButtonVariant.GHOST
+                )
+                NyxButton(
+                    text = "LAUNCH OP",
+                    onClick = onLaunch,
+                    variant = NyxButtonVariant.PRIMARY
+                )
+            }
         }
     }
 }

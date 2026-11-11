@@ -79,7 +79,9 @@ fun NyxapseApp(
     val activeDecision by campaignViewModel.activeDecision.collectAsState()
     val selectedDecisionOption by campaignViewModel.selectedDecisionOption.collectAsState()
 
-    var currentScreen by remember { mutableStateOf(NyxScreen.SPLASH) }
+    var currentScreen by remember {
+        mutableStateOf(if (playerProfile.isTutorialCompleted) NyxScreen.MAIN_HUB else NyxScreen.ONBOARDING)
+    }
     var previousScreen by remember { mutableStateOf(NyxScreen.MAIN_HUB) }
 
     // Last completed puzzle result holders for result screen
@@ -141,30 +143,36 @@ fun NyxapseApp(
 
                     if (isBack) {
                         (slideInHorizontally(
-                            initialOffsetX = { fullWidth -> (-fullWidth * 0.22f).toInt() },
+                            initialOffsetX = { fullWidth -> (-fullWidth * 0.25f).toInt() },
+                            animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                        ) + scaleIn(
+                            initialScale = 0.96f,
                             animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
                         ) + fadeIn(
                             animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
                         )).togetherWith(
                             slideOutHorizontally(
-                                targetOffsetX = { fullWidth -> (fullWidth * 0.22f).toInt() },
+                                targetOffsetX = { fullWidth -> fullWidth },
                                 animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
                             ) + fadeOut(
-                                animationSpec = tween(transitionDuration / 2, easing = LinearEasing)
+                                animationSpec = tween((transitionDuration * 0.7f).toInt(), easing = LinearEasing)
                             )
                         )
                     } else {
                         (slideInHorizontally(
-                            initialOffsetX = { fullWidth -> (fullWidth * 0.22f).toInt() },
+                            initialOffsetX = { fullWidth -> fullWidth },
                             animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
                         ) + fadeIn(
                             animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
                         )).togetherWith(
                             slideOutHorizontally(
-                                targetOffsetX = { fullWidth -> (-fullWidth * 0.22f).toInt() },
+                                targetOffsetX = { fullWidth -> (-fullWidth * 0.20f).toInt() },
+                                animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
+                            ) + scaleOut(
+                                targetScale = 0.96f,
                                 animationSpec = tween(transitionDuration, easing = FastOutSlowInEasing)
                             ) + fadeOut(
-                                animationSpec = tween(transitionDuration / 2, easing = LinearEasing)
+                                animationSpec = tween((transitionDuration * 0.7f).toInt(), easing = LinearEasing)
                             )
                         )
                     }

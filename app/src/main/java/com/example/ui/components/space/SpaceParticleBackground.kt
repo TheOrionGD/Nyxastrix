@@ -19,8 +19,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import com.example.ui.theme.LocalGlassColors
-import com.example.ui.theme.NyxBackground
-import com.example.ui.theme.NyxSurface
 import kotlinx.coroutines.isActive
 
 /**
@@ -49,9 +47,11 @@ fun isReducedMotionEnabled(context: Context): Boolean {
  * Renders an infinite 3D starfield with multiple depth layers, perspective projection,
  * device sensor / organic camera drift parallax, and touch-activated spatial ripples.
  *
- * Strictly adheres to the Nyxapse dark non-blue visual system.
- * Respects system and parameter-based Reduced Motion settings.
- * Runs efficiently at 60 FPS using hardware-accelerated Compose Canvas and zero-allocation updates.
+ * Adheres strictly to the Charcoal Crimson & Porcelain Crimson visual system:
+ * - White particles in dark mode (#FFFFFF, #F5F5F5)
+ * - Subtle crimson particles in light mode (#B91D35, #D9A0A7)
+ * - Multi-depth particle layers and constellation lines
+ * Runs at 60 FPS using hardware-accelerated Compose Canvas and zero-allocation updates.
  */
 @Composable
 fun SpaceParticleBackground(
@@ -66,15 +66,30 @@ fun SpaceParticleBackground(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
+    val glass = LocalGlassColors.current
 
     // Pre-allocated particle engine
     val engine = remember(particleCount) {
         SpaceParticleEngine(particleCount = particleCount)
     }
 
-    // Sensor-based parallax tracking (disabled during reduced motion)
-    DisposableEffect(enableSensors, reducedMotion) {
-        if (!enableSensors || reducedMotion) return@DisposableEffect onDispose {}
+    // Observe lifecycle so animations and sensors pause completely when the app is backgrounded
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    var isAppResumed by remember { mutableStateOf(true) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            isAppResumed = event.targetState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    // Sensor-based parallax tracking (disabled during reduced motion or when app is not resumed)
+    DisposableEffect(enableSensors, reducedMotion, isAppResumed) {
+        if (!enableSensors || reducedMotion || !isAppResumed) return@DisposableEffect onDispose {}
 
         val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
@@ -106,9 +121,10 @@ fun SpaceParticleBackground(
         }
     }
 
-    // 60 FPS animation frame tick loop
+    // 60 FPS animation frame tick loop (pauses when backgrounded or reducedMotion)
     var frameTick by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(reducedMotion) {
+    LaunchedEffect(reducedMotion, isAppResumed) {
+        if (!isAppResumed) return@LaunchedEffect
         var lastNanos = 0L
         while (isActive) {
             withFrameNanos { now ->
@@ -130,8 +146,6 @@ fun SpaceParticleBackground(
                     Modifier.pointerInput(Unit) {
                         awaitPointerEventScope {
                             while (true) {
-                                // Intercept pointer in Initial pass without consuming events,
-                                // allowing foreground UI buttons, lists, and sliders to respond unhindered
                                 val event = awaitPointerEvent(pass = PointerEventPass.Initial)
                                 val change = event.changes.firstOrNull()
                                 if (change != null) {
@@ -151,29 +165,47 @@ fun SpaceParticleBackground(
                 } else Modifier
             )
     ) {
-        val glass = LocalGlassColors.current
         Canvas(modifier = Modifier.fillMaxSize()) {
-            // Subscribe to state to trigger recomposition on 60 FPS frame tick
             @Suppress("UNUSED_VARIABLE")
             val tick = frameTick
 
-            // Update viewport metrics if changed
             engine.updateDimensions(size.width, size.height, density)
 
-            // Tactical ambient background gradient adapted to theme (Dark Maroon #3B0A16 into Charcoal #242424)
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        glass.borderMaroon.copy(alpha = if (glass.isDark) 0.40f else 0.25f),
-                        glass.background
-                    ),
-                    center = Offset(size.width * 0.5f, size.height * 0.45f),
-                    radius = (size.width + size.height) * 0.45f
+            // Dynamic ambient background gradient
+            if (glass.isDark) {
+                // Dark theme: Dark Maroon (#3B0A16) into Charcoal (#242424)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            glass.borderMaroon.copy(alpha = 0.45f),
+                            glass.background
+                        ),
+                        center = Offset(size.width * 0.5f, size.height * 0.45f),
+                        radius = (size.width + size.height) * 0.45f
+                    )
                 )
-            )
+            } else {
+                // Light theme: Subtle crimson glow into porcelain (#FAF8F8)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            glass.primaryAccent.copy(alpha = 0.07f),
+                            glass.background
+                        ),
+                        center = Offset(size.width * 0.5f, size.height * 0.40f),
+                        radius = (size.width + size.height) * 0.50f
+                    )
+                )
+            }
 
-            // Render all 4 3D particle depth layers via Canvas
-            engine.draw(this)
+            // Render all 4 3D particle depth layers with theme-aware colors
+            engine.draw(
+                drawScope = this,
+                isDark = glass.isDark,
+                particleColor = glass.particleColor,
+                secondaryParticleColor = glass.secondaryParticleColor,
+                primaryAccent = glass.primaryAccent
+            )
 
             // Subtle tactical corner vignette
             drawRect(

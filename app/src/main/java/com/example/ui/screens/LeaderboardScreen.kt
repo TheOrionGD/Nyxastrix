@@ -32,6 +32,7 @@ fun LeaderboardScreen(
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Personal, 1: Weekly, 2: Global
     val tabs = listOf("PERSONAL DOSSIER", "WEEKLY SECTOR", "GLOBAL OPS")
     val scrollState = rememberScrollState()
+    val glass = LocalGlassColors.current
 
     Column(
         modifier = Modifier
@@ -60,8 +61,8 @@ fun LeaderboardScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (isSelected) NyxPrimary else NyxElevatedSurface)
-                            .border(1.dp, if (isSelected) NyxPrimaryBright else NyxBorder, RoundedCornerShape(8.dp))
+                            .background(if (isSelected) glass.primaryAccent else glass.surface)
+                            .border(1.dp, if (isSelected) glass.borderHighlight else glass.border, RoundedCornerShape(8.dp))
                             .clickable { selectedTab = index }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
@@ -71,7 +72,7 @@ fun LeaderboardScreen(
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSelected) Color.White else ColorTextMuted,
+                                color = if (isSelected) glass.buttonText else glass.textSecondary,
                                 fontSize = 10.sp
                             )
                         )
@@ -87,7 +88,7 @@ fun LeaderboardScreen(
                     NyxHeaderTag(tag = "LOCAL AGENT PERFORMANCE RECORDS")
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    NyxElevatedCard(borderColor = ColorNeonAcidGreen) {
+                    NyxElevatedCard(borderColor = glass.primaryAccent.copy(alpha = 0.6f)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -98,10 +99,10 @@ fun LeaderboardScreen(
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontFamily = OrbitronFontFamily,
                                     fontWeight = FontWeight.Black,
-                                    color = ColorNeonAcidGreen
+                                    color = glass.primaryAccent
                                 )
                             )
-                            NyxBadge(text = "AGENT LEVEL ${profile.level}", color = ColorNeonCyan)
+                            NyxBadge(text = "AGENT LEVEL ${profile.level}", color = glass.secondaryAccent)
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
@@ -120,12 +121,12 @@ fun LeaderboardScreen(
                     NyxCard {
                         Text(
                             text = "CURRENT WEEKLY WINDOW: CYCLE 39",
-                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = OrbitronFontFamily, color = ColorNeonCyanBright)
+                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = OrbitronFontFamily, color = glass.secondaryAccent)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Your operational score this cycle: ${statistics.highestScore}. Complete daily operations to elevate tactical ranking in the district sector.",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                         )
                     }
                 }
@@ -140,16 +141,16 @@ fun LeaderboardScreen(
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorWarningOrange
+                                color = glass.primaryAccent
                             )
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Global operative telemetry interface is synchronized. Local agent records are signed and ready for multi-region mainframe transmission once remote cluster uplink is authenticated.",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        NyxBadge(text = "AUTHENTIC TELEMETRY MODE", color = ColorNeonAcidGreen, textColor = ColorNeonAcidGreen)
+                        NyxBadge(text = "AUTHENTIC TELEMETRY MODE", color = glass.secondaryAccent, textColor = glass.secondaryAccent)
                     }
                 }
             }
@@ -161,19 +162,20 @@ fun LeaderboardScreen(
 
 @Composable
 fun LeaderboardRow(label: String, value: String) {
+    val glass = LocalGlassColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary))
+        Text(text = label, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary))
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontFamily = OrbitronFontFamily,
                 fontWeight = FontWeight.Bold,
-                color = ColorTextPrimary
+                color = glass.textPrimary
             )
         )
     }

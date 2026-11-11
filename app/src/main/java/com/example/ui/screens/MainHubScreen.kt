@@ -9,7 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +45,7 @@ fun MainHubScreen(
     onNavigateToHackingTerminal: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
+    var showAcademyTutorial by remember { mutableStateOf(false) }
 
     // Determine current active or continue mission
     val allMissions = GameContent.MISSIONS
@@ -175,7 +176,7 @@ fun MainHubScreen(
 
             // PRIMARY HERO CARD: CONTINUE MISSION
             NyxElevatedCard(
-                borderColor = ColorNeonCyan.copy(alpha = 0.5f),
+                borderColor = glass.borderHighlight.copy(alpha = 0.5f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("hub_continue_mission_card")
@@ -196,7 +197,7 @@ fun MainHubScreen(
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Black,
-                        color = ColorTextPrimary
+                        color = glass.textPrimary
                     )
                 )
 
@@ -204,7 +205,7 @@ fun MainHubScreen(
                     text = continueMission.subtitle,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = ShareTechMonoFontFamily,
-                        color = ColorNeonCyanBright
+                        color = glass.secondaryAccent
                     )
                 )
 
@@ -214,7 +215,7 @@ fun MainHubScreen(
                     text = continueMission.primaryObjective,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = ShareTechMonoFontFamily,
-                        color = ColorTextSecondary
+                        color = glass.textSecondary
                     )
                 )
 
@@ -324,6 +325,14 @@ fun MainHubScreen(
                     onClick = onNavigateToSkills,
                     modifier = Modifier.weight(1f)
                 )
+                HubModuleCard(
+                    title = "TACTICAL ACADEMY",
+                    subtitle = "7 Animated Game Guides",
+                    badge = "TUTORIALS",
+                    accentColor = NyxPrimary,
+                    onClick = { showAcademyTutorial = true },
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -386,6 +395,14 @@ fun MainHubScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
+
+        // TACTICAL ACADEMY ANIMATED TUTORIALS DIALOG
+        if (showAcademyTutorial) {
+            com.example.ui.components.tutorial.AnimatedGameTutorialDialog(
+                initialMode = com.example.ui.components.tutorial.TutorialGameMode.SIGNAL_DECODE,
+                onDismiss = { showAcademyTutorial = false }
+            )
+        }
     }
 }
 
@@ -398,6 +415,7 @@ fun HubModuleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val glass = LocalGlassColors.current
     NyxElevatedCard(
         borderColor = accentColor.copy(alpha = 0.4f),
         modifier = modifier.clickable { onClick() }
@@ -412,7 +430,7 @@ fun HubModuleCard(
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = ColorTextPrimary
+                    color = glass.textPrimary
                 )
             )
             NyxBadge(text = badge, color = accentColor, textColor = accentColor)
@@ -422,7 +440,7 @@ fun HubModuleCard(
             text = subtitle,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontFamily = ShareTechMonoFontFamily,
-                color = ColorTextSecondary
+                color = glass.textSecondary
             )
         )
     }
@@ -430,20 +448,21 @@ fun HubModuleCard(
 
 @Composable
 fun StatusMetric(label: String, value: String) {
+    val glass = LocalGlassColors.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge.copy(
                 fontFamily = OrbitronFontFamily,
                 fontWeight = FontWeight.Black,
-                color = ColorNeonAcidGreen
+                color = glass.primaryAccent
             )
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontFamily = ShareTechMonoFontFamily,
-                color = ColorTextMuted
+                color = glass.textMuted
             )
         )
     }

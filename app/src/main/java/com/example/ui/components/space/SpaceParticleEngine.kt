@@ -503,15 +503,28 @@ class SpaceParticleEngine(
 
     /**
      * Draw all 4 space depth layers and spatial ripples onto Compose DrawScope.
+     * Uses active theme particle tokens:
+     * - Dark mode: White particles (#FFFFFF, #F5F5F5) and fine white constellation lines
+     * - Light mode: Crimson particles (#B91D35, #D9A0A7) and soft crimson constellation lines
      */
-    fun draw(drawScope: DrawScope) {
+    fun draw(
+        drawScope: DrawScope,
+        isDark: Boolean = true,
+        particleColor: Color = Color.White,
+        secondaryParticleColor: Color = Color(0xFFF5F5F5),
+        primaryAccent: Color = Color(0xFFFF3B45)
+    ) {
+        val accentColor = if (isDark) Color.White else primaryAccent
+        val coreColor = if (isDark) Color.White else particleColor
+
         // 1. Spatial Touch Shockwave Ripples (Tactical Dual-Pulse Sonar Rings)
         for (i in 0 until ripples.size) {
             val ripple = ripples[i]
             if (ripple.active && ripple.alpha > 0.01f) {
+                val rColor = if (isDark) primaryAccent else particleColor
                 // Primary outer shockwave ring
                 drawScope.drawCircle(
-                    color = ripple.color.copy(alpha = ripple.alpha),
+                    color = rColor.copy(alpha = ripple.alpha),
                     radius = ripple.radius,
                     center = Offset(ripple.x, ripple.y),
                     style = Stroke(width = 1.8f * density)
@@ -519,7 +532,7 @@ class SpaceParticleEngine(
                 // Secondary inner harmonic echo ring
                 if (ripple.radius > 16f) {
                     drawScope.drawCircle(
-                        color = ripple.color.copy(alpha = ripple.alpha * 0.6f),
+                        color = rColor.copy(alpha = ripple.alpha * 0.6f),
                         radius = ripple.radius * 0.72f,
                         center = Offset(ripple.x, ripple.y),
                         style = Stroke(width = 1.0f * density)
@@ -530,7 +543,7 @@ class SpaceParticleEngine(
                 val r = ripple.radius
                 val cx = ripple.x
                 val cy = ripple.y
-                val tickColor = ripple.color.copy(alpha = ripple.alpha * 0.75f)
+                val tickColor = rColor.copy(alpha = ripple.alpha * 0.75f)
                 val tickStroke = 1.4f * density
 
                 // East & West
@@ -557,11 +570,11 @@ class SpaceParticleEngine(
                 val distSq = dx * dx + dy * dy
                 if (distSq < maxDistSq) {
                     val distFraction = 1f - (distSq / maxDistSq)
-                    val lineAlpha = (distFraction * 0.32f * p1.currentAlpha).coerceIn(0.02f, 0.40f)
+                    val lineAlpha = (distFraction * (if (isDark) 0.32f else 0.22f) * p1.currentAlpha).coerceIn(0.02f, 0.40f)
                     
                     // High-tech vector constellation line
                     drawScope.drawLine(
-                        color = ParticleSoftViolet.copy(alpha = lineAlpha),
+                        color = (if (isDark) particleColor else secondaryParticleColor).copy(alpha = lineAlpha),
                         start = Offset(p1.screenX, p1.screenY),
                         end = Offset(p2.screenX, p2.screenY),
                         strokeWidth = (1.4f * density * distFraction).coerceAtLeast(0.7f)
@@ -571,7 +584,7 @@ class SpaceParticleEngine(
                     val pipSize = 1.8f * density * distFraction
                     if (pipSize > 1.2f) {
                         drawScope.drawCircle(
-                            color = Color.White.copy(alpha = lineAlpha * 1.5f),
+                            color = coreColor.copy(alpha = lineAlpha * 1.5f),
                             radius = pipSize,
                             center = Offset(p1.screenX, p1.screenY)
                         )
@@ -590,25 +603,36 @@ class SpaceParticleEngine(
             val center = Offset(p.screenX, p.screenY)
             val alpha = p.currentAlpha
 
+            // Active theme particle body color
+            val pColor = if (isDark) {
+                p.baseColor
+            } else {
+                if (p.layer == SpaceDepthLayer.FOREGROUND || p.layer == SpaceDepthLayer.NEAR_SPACE) {
+                    particleColor
+                } else {
+                    secondaryParticleColor
+                }
+            }
+
             when (p.type) {
                 SpaceParticleType.MICRO_STAR -> {
                     // Crisp pinpoint dust star
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha),
+                        color = pColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
                 }
 
                 SpaceParticleType.STANDARD_STAR -> {
-                    // Defined star with crisp colored body and luminous white core
+                    // Defined star with crisp colored body and luminous core
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha),
+                        color = pColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
                     drawScope.drawCircle(
-                        color = Color.White.copy(alpha = alpha * 0.90f),
+                        color = coreColor.copy(alpha = alpha * 0.90f),
                         radius = p.currentRadiusPx * 0.45f,
                         center = center
                     )
@@ -618,8 +642,8 @@ class SpaceParticleEngine(
                     // Defined 4-Point Tactical Diffraction Starburst
                     val spikeLen = p.currentRadiusPx * 3.8f + (4f * density)
                     val spikeWidth = (1.1f * density).coerceAtLeast(0.8f)
-                    val spikeColor = p.baseColor.copy(alpha = alpha * 0.70f)
-                    val spikeCoreColor = Color.White.copy(alpha = alpha * 0.90f)
+                    val spikeColor = pColor.copy(alpha = alpha * 0.70f)
+                    val spikeCoreColor = coreColor.copy(alpha = alpha * 0.90f)
 
                     // Horizontal & Vertical Diffraction Spikes
                     drawScope.drawLine(
@@ -651,17 +675,17 @@ class SpaceParticleEngine(
 
                     // Outer Star Halo
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha * 0.28f),
+                        color = pColor.copy(alpha = alpha * 0.28f),
                         radius = p.currentRadiusPx * 2.2f,
                         center = center
                     )
                     // Core Luminous Body
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha),
+                        color = pColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
-                    // Hot White Core
+                    // Core Hot Spot
                     drawScope.drawCircle(
                         color = spikeCoreColor,
                         radius = p.currentRadiusPx * 0.50f,
@@ -677,14 +701,14 @@ class SpaceParticleEngine(
 
                     // Outer concentric telemetry ring
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha * 0.75f),
+                        color = pColor.copy(alpha = alpha * 0.75f),
                         radius = ringRadius,
                         center = center,
                         style = Stroke(width = ringStroke)
                     )
 
                     // 4 Cardinal Alignment Ticks on the telemetry ring
-                    val tickColor = p.baseColor.copy(alpha = alpha * 0.90f)
+                    val tickColor = pColor.copy(alpha = alpha * 0.90f)
                     drawScope.drawLine(tickColor, Offset(center.x + ringRadius - tickLen * 0.5f, center.y), Offset(center.x + ringRadius + tickLen * 0.5f, center.y), ringStroke)
                     drawScope.drawLine(tickColor, Offset(center.x - ringRadius - tickLen * 0.5f, center.y), Offset(center.x - ringRadius + tickLen * 0.5f, center.y), ringStroke)
                     drawScope.drawLine(tickColor, Offset(center.x, center.y - ringRadius - tickLen * 0.5f), Offset(center.x, center.y - ringRadius + tickLen * 0.5f), ringStroke)
@@ -692,41 +716,38 @@ class SpaceParticleEngine(
 
                     // Central high-contrast core pip
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha),
+                        color = pColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx * 0.85f,
                         center = center
                     )
                     drawScope.drawCircle(
-                        color = Color.White.copy(alpha = alpha * 0.95f),
+                        color = coreColor.copy(alpha = alpha * 0.95f),
                         radius = p.currentRadiusPx * 0.40f,
                         center = center
                     )
                 }
 
                 SpaceParticleType.GREEN_ANOMALY -> {
-                    // Concentric Dual-Ring Tactical Anomaly
-                    // Ambient outer glow halo
+                    // Concentric Dual-Ring Tactical Anomaly (Crimson in light mode, Red/Crimson in dark mode)
+                    val anomalyColor = primaryAccent
                     drawScope.drawCircle(
-                        color = ParticleAcidGreen.copy(alpha = alpha * 0.22f),
+                        color = anomalyColor.copy(alpha = alpha * 0.22f),
                         radius = p.currentRadiusPx * 3.0f,
                         center = center
                     )
-                    // Sharp intermediate targeting ring
                     drawScope.drawCircle(
-                        color = ParticleAcidGreen.copy(alpha = alpha * 0.80f),
+                        color = anomalyColor.copy(alpha = alpha * 0.80f),
                         radius = p.currentRadiusPx * 1.6f,
                         center = center,
                         style = Stroke(width = 1.3f * density)
                     )
-                    // High-energy anomaly core
                     drawScope.drawCircle(
-                        color = ParticleAcidGreen.copy(alpha = alpha),
+                        color = anomalyColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
-                    // Vivid white center focal point
                     drawScope.drawCircle(
-                        color = Color.White.copy(alpha = alpha * 0.95f),
+                        color = coreColor.copy(alpha = alpha * 0.95f),
                         radius = p.currentRadiusPx * 0.45f,
                         center = center
                     )
@@ -735,17 +756,17 @@ class SpaceParticleEngine(
                 SpaceParticleType.SOFT_STAR -> {
                     // Multi-Tier Radiant Luminous Star
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha * 0.22f),
+                        color = pColor.copy(alpha = alpha * 0.22f),
                         radius = p.currentRadiusPx * 2.5f,
                         center = center
                     )
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha),
+                        color = pColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
                     drawScope.drawCircle(
-                        color = Color.White.copy(alpha = alpha * 0.90f),
+                        color = coreColor.copy(alpha = alpha * 0.90f),
                         radius = p.currentRadiusPx * 0.48f,
                         center = center
                     )
@@ -756,28 +777,26 @@ class SpaceParticleEngine(
                     if (p.hasValidPrevPos) {
                         val dx = p.screenX - p.prevScreenX
                         val dy = p.screenY - p.prevScreenY
-                        val streakLen = sqrt(dx * dx + dy * dy)
+                        val streakLen = kotlin.math.sqrt(dx * dx + dy * dy)
                         if (streakLen > 1f) {
                             val tailX = p.screenX - (dx * 1.8f).coerceIn(-50f, 50f)
                             val tailY = p.screenY - (dy * 1.8f).coerceIn(-50f, 50f)
                             
-                            // Tapering motion tail
                             drawScope.drawLine(
-                                color = p.baseColor.copy(alpha = alpha * 0.55f),
+                                color = pColor.copy(alpha = alpha * 0.55f),
                                 start = Offset(tailX, tailY),
                                 end = center,
                                 strokeWidth = p.currentRadiusPx * 1.0f
                             )
                         }
                     }
-                    // Leading sharp streak head
                     drawScope.drawCircle(
-                        color = p.baseColor.copy(alpha = alpha),
+                        color = pColor.copy(alpha = alpha),
                         radius = p.currentRadiusPx,
                         center = center
                     )
                     drawScope.drawCircle(
-                        color = Color.White.copy(alpha = alpha * 0.95f),
+                        color = coreColor.copy(alpha = alpha * 0.95f),
                         radius = p.currentRadiusPx * 0.45f,
                         center = center
                     )

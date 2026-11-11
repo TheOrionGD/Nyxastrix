@@ -1033,7 +1033,7 @@ private fun ConduitTile(
             .clickable(enabled = isInteractive && cell.type != ConduitType.BLOCKED, onClick = onClick)
             .testTag("conduit_tile_${cell.x}_${cell.y}"),
         color = when {
-            cell.type == ConduitType.BLOCKED -> Color(0xFF1E0A14)
+            cell.type == ConduitType.BLOCKED -> if (com.example.ui.theme.LocalGlassColors.current.isDark) Color(0xFF1E0A14) else com.example.ui.theme.LocalGlassColors.current.secondaryBackground
             isConduitActive -> primaryStreamColor?.copy(alpha = 0.12f) ?: NeonGlitchColors.VoidElevated
             else -> NeonGlitchColors.VoidElevated
         },
@@ -1354,7 +1354,7 @@ private fun DecryptionTimeoutBanner(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = androidx.compose.ui.graphics.Color(0xFF240612),
+                color = if (com.example.ui.theme.LocalGlassColors.current.isDark) androidx.compose.ui.graphics.Color(0xFF240612) else com.example.ui.theme.LocalGlassColors.current.secondaryBackground,
                 shape = RoundedCornerShape(4.dp),
                 border = BorderStroke(1.dp, NeonGlitchColors.CyberDanger.copy(alpha = 0.5f))
             ) {

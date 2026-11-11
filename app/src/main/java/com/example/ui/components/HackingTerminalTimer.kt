@@ -105,10 +105,12 @@ fun HackingTerminalTimer(
         else -> NeonGlitchColors.ElectricCyan.copy(alpha = 0.5f)
     }
 
+    val glass = com.example.ui.theme.LocalGlassColors.current
+
     val containerBg = when {
-        isExpired -> Color(0xFF2A050E)
-        isCritical -> Color(0xFF240612).copy(alpha = 0.7f + 0.3f * pulseAlpha)
-        else -> NeonGlitchColors.VoidDarkest
+        isExpired -> glass.primaryAccent.copy(alpha = if (glass.isDark) 0.28f else 0.14f)
+        isCritical -> glass.primaryAccent.copy(alpha = (if (glass.isDark) 0.20f else 0.10f) + 0.10f * pulseAlpha)
+        else -> glass.surface
     }
 
     Surface(
@@ -183,7 +185,7 @@ fun HackingTerminalTimer(
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Black,
-                            color = if (isCritical) NeonGlitchColors.CyberDanger else Color.White,
+                            color = if (isCritical) NeonGlitchColors.CyberDanger else glass.textPrimary,
                             letterSpacing = 1.2.sp,
                             fontSize = 18.sp
                         ),
@@ -194,7 +196,7 @@ fun HackingTerminalTimer(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = ShareTechMonoFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = glass.textSecondary,
                             fontSize = 11.sp
                         )
                     )

@@ -54,6 +54,7 @@ fun PuzzleScreen(
     val hintText by viewModel.currentHintText.collectAsState()
 
     var showHintDialog by remember { mutableStateOf(false) }
+    var showTutorialDialog by remember { mutableStateOf(false) }
     var previousMistakes by remember { mutableIntStateOf(mistakes) }
     var completedResult by remember { mutableStateOf<PuzzleState.Completed?>(null) }
 
@@ -88,10 +89,7 @@ fun PuzzleScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            // TACTICAL PUZZLE HUD (HEALTH, TURNS, SOLVED CLUES)
-            TacticalPuzzleHud(gameStateViewModel = gameStateViewModel)
-
-        // TOP HUD: TIME, MISTAKES, HINTS, ABORT
+            // TOP HUD: TIME, MISTAKES, HINTS, ABORT
         Surface(
             color = NyxSurface,
             modifier = Modifier.fillMaxWidth(),
@@ -100,13 +98,13 @@ fun PuzzleScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 IconButton(
                     onClick = onExit,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(32.dp)
                 ) {
                     Text(text = "✕", style = MaterialTheme.typography.titleMedium.copy(color = NyxTextSecondary))
                 }
@@ -132,6 +130,20 @@ fun PuzzleScreen(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = { showTutorialDialog = true },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Text(
+                            text = "?",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = OrbitronFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                color = NyxPrimary
+                            )
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
                     NyxButton(
                         text = "HINT ($hintsUsed/3)",
                         onClick = {
@@ -151,7 +163,7 @@ fun PuzzleScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = 16.dp, vertical = 3.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Surface(
@@ -274,10 +286,14 @@ fun PuzzleScreen(
                     }
                 }
                 1 -> {
-                    TacticalGrid(
-                        gameStateViewModel = gameStateViewModel,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        TacticalPuzzleHud(gameStateViewModel = gameStateViewModel)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        TacticalGrid(
+                            gameStateViewModel = gameStateViewModel,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
                 2 -> {
                     ClueLog(
@@ -342,6 +358,25 @@ fun PuzzleScreen(
                 }
             )
         }
+
+        // ANIMATED GAME TUTORIAL DIALOG
+        if (showTutorialDialog) {
+            val tutorialMode = when (activeTab) {
+                1 -> com.example.ui.components.tutorial.TutorialGameMode.TACTICAL_GRID
+                else -> when (puzzleType) {
+                    PuzzleType.SIGNAL_DECODE -> com.example.ui.components.tutorial.TutorialGameMode.SIGNAL_DECODE
+                    PuzzleType.PACKET_ROUTE -> com.example.ui.components.tutorial.TutorialGameMode.PACKET_ROUTE
+                    PuzzleType.MEMORY_BREACH -> com.example.ui.components.tutorial.TutorialGameMode.MEMORY_BREACH
+                    PuzzleType.CIPHER_LAB -> com.example.ui.components.tutorial.TutorialGameMode.CIPHER_LAB
+                    PuzzleType.TERMINAL_CHALLENGE -> com.example.ui.components.tutorial.TutorialGameMode.TERMINAL_CHALLENGE
+                    PuzzleType.HACKING_TERMINAL -> com.example.ui.components.tutorial.TutorialGameMode.HACKING_TERMINAL
+                }
+            }
+            com.example.ui.components.tutorial.AnimatedGameTutorialDialog(
+                initialMode = tutorialMode,
+                onDismiss = { showTutorialDialog = false }
+            )
+        }
     }
 
     // SEMI-TRANSPARENT RANDOMIZED HORIZONTAL GLITCH SCANLINES ON LOW HEALTH
@@ -376,11 +411,17 @@ fun SignalDecodeView(viewModel: PuzzleViewModel) {
     val userPhase by viewModel.signalUserPhase.collectAsState()
     val alignment by viewModel.signalAlignment.collectAsState()
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column {
+        // LEFT PANE: WAVEFORM VISUALIZER CANVAS
+        Column(
+            modifier = Modifier
+                .weight(1.2f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -394,13 +435,12 @@ fun SignalDecodeView(viewModel: PuzzleViewModel) {
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // WAVEFORM VISUALIZER CANVAS
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(160.dp)
+                    .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
                     .background(NyxElevatedSurface)
                     .border(1.dp, NyxBorder, RoundedCornerShape(12.dp))
@@ -419,7 +459,7 @@ fun SignalDecodeView(viewModel: PuzzleViewModel) {
                     val targetPhase = config.targetPhase
                     for (x in 0..width.toInt() step 4) {
                         val rad = (x / width) * 2 * Math.PI * (targetFreq * 0.5f) + targetPhase
-                        val y = midY + (sin(rad) * 45).toFloat()
+                        val y = midY + (sin(rad) * (height * 0.35f)).toFloat()
                         if (x == 0) targetPath.moveTo(x.toFloat(), y) else targetPath.lineTo(x.toFloat(), y)
                     }
                     drawPath(targetPath, NyxWarning, style = Stroke(width = 2.dp.toPx()))
@@ -429,56 +469,72 @@ fun SignalDecodeView(viewModel: PuzzleViewModel) {
                     val waveColor = if (alignment >= 90f) NyxSuccess else NyxPrimaryBright
                     for (x in 0..width.toInt() step 4) {
                         val rad = (x / width) * 2 * Math.PI * (userFreq * 0.5f) + userPhase
-                        val y = midY + (sin(rad) * 45).toFloat()
+                        val y = midY + (sin(rad) * (height * 0.35f)).toFloat()
                         if (x == 0) userPath.moveTo(x.toFloat(), y) else userPath.lineTo(x.toFloat(), y)
                     }
                     drawPath(userPath, waveColor, style = Stroke(width = 2.5.dp.toPx()))
                 }
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = "CARRIER FREQUENCY: ${String.format("%.1f", userFreq)} GHz",
-                style = MaterialTheme.typography.labelMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonCyanBright)
-            )
-            Slider(
-                value = userFreq,
-                onValueChange = { viewModel.updateSignalFrequency(it) },
-                valueRange = 1.0f..25.0f,
-                colors = SliderDefaults.colors(
-                    thumbColor = ColorNeonCyanBright,
-                    activeTrackColor = ColorNeonCyan,
-                    inactiveTrackColor = ColorDeepPurpleContainer
-                )
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = "PHASE OFFSET: ${String.format("%.2f", userPhase)} rad",
-                style = MaterialTheme.typography.labelMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorPurpleBright)
-            )
-            Slider(
-                value = userPhase,
-                onValueChange = { viewModel.updateSignalPhase(it) },
-                valueRange = 0f..6.28f,
-                colors = SliderDefaults.colors(
-                    thumbColor = ColorPurpleBright,
-                    activeTrackColor = ColorPurplePrimary,
-                    inactiveTrackColor = ColorDeepPurpleContainer
-                )
-            )
         }
 
-        NyxButton(
-            text = if (alignment >= 90f) "LOCK FREQUENCY & DECODE" else "ALIGNMENT INSUFFICIENT",
-            onClick = { viewModel.lockSignal() },
-            variant = if (alignment >= 90f) NyxButtonVariant.SUCCESS else NyxButtonVariant.GHOST,
-            enabled = alignment >= 85f,
-            modifier = Modifier.fillMaxWidth(),
-            testTag = "signal_lock_button"
-        )
+        // RIGHT PANE: TUNING SLIDERS & LOCK BUTTON
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text(
+                    text = "CARRIER FREQUENCY: ${String.format("%.1f", userFreq)} GHz",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = OrbitronFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = ColorNeonCyanBright
+                    )
+                )
+                Slider(
+                    value = userFreq,
+                    onValueChange = { viewModel.updateSignalFrequency(it) },
+                    valueRange = 1.0f..25.0f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = ColorNeonCyanBright,
+                        activeTrackColor = ColorNeonCyan,
+                        inactiveTrackColor = ColorDeepPurpleContainer
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "PHASE OFFSET: ${String.format("%.2f", userPhase)} rad",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = OrbitronFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = ColorPurpleBright
+                    )
+                )
+                Slider(
+                    value = userPhase,
+                    onValueChange = { viewModel.updateSignalPhase(it) },
+                    valueRange = 0f..6.28f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = ColorPurpleBright,
+                        activeTrackColor = ColorPurplePrimary,
+                        inactiveTrackColor = ColorDeepPurpleContainer
+                    )
+                )
+            }
+
+            NyxButton(
+                text = if (alignment >= 90f) "LOCK FREQUENCY & DECODE" else "ALIGNMENT INSUFFICIENT",
+                onClick = { viewModel.lockSignal() },
+                variant = if (alignment >= 90f) NyxButtonVariant.SUCCESS else NyxButtonVariant.GHOST,
+                enabled = alignment >= 85f,
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "signal_lock_button"
+            )
+        }
     }
 }
 
@@ -521,7 +577,7 @@ fun PacketRouteView(viewModel: PuzzleViewModel) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(280.dp)
+                    .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
                     .background(NyxElevatedSurface)
                     .border(1.dp, NyxBorder, RoundedCornerShape(12.dp))
@@ -567,8 +623,8 @@ fun PacketRouteView(viewModel: PuzzleViewModel) {
 
                         Box(
                             modifier = Modifier
-                                .offset(x = maxW * node.xRatio - 26.dp, y = maxH * node.yRatio - 26.dp)
-                                .size(52.dp)
+                                .offset(x = maxW * node.xRatio - 24.dp, y = maxH * node.yRatio - 24.dp)
+                                .size(48.dp)
                                 .clip(CircleShape)
                                 .background(if (isSelected) NyxElevatedSurface else NyxSurface)
                                 .border(2.dp, nodeColor, CircleShape)
@@ -594,9 +650,9 @@ fun PacketRouteView(viewModel: PuzzleViewModel) {
 
         Text(
             text = "Tap adjacent nodes to link conduit. Avoid honeypots.",
-            style = MaterialTheme.typography.bodySmall.copy(color = NyxTextMuted),
+            style = MaterialTheme.typography.bodySmall.copy(color = NyxTextMuted, fontSize = 11.sp),
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp)
         )
     }
 }
@@ -608,33 +664,40 @@ fun MemoryBreachView(viewModel: PuzzleViewModel) {
     val isShowing by viewModel.isShowingMemorySequence.collectAsState()
     val enteredDigits by viewModel.memoryEnteredDigits.collectAsState()
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // LEFT PANE: Header, Phase, Slots
+        Column(
+            modifier = Modifier
+                .weight(1.1f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             NyxHeaderTag(tag = "VOLATILE RAM DECRYPTION")
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             if (isShowing) {
                 Text(
                     text = "MEMORIZE REGISTER BUFFER",
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleSmall.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
                         color = ColorWarningOrange
                     )
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     config.sequence.forEach { digit ->
                         Box(
                             modifier = Modifier
-                                .size(46.dp)
+                                .size(44.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(ColorDeepPurpleElevated)
                                 .border(2.dp, ColorWarningOrange, RoundedCornerShape(8.dp)),
@@ -654,22 +717,22 @@ fun MemoryBreachView(viewModel: PuzzleViewModel) {
             } else {
                 Text(
                     text = "ENTER RECALLED REGISTER SEQUENCE",
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleSmall.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
                         color = ColorNeonAcidGreen
                     )
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // Input slots
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     repeat(config.sequence.size) { idx ->
                         val digit = enteredDigits.getOrNull(idx)
                         Box(
                             modifier = Modifier
-                                .size(46.dp)
+                                .size(44.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(ColorDeepPurpleElevated)
                                 .border(
@@ -693,10 +756,12 @@ fun MemoryBreachView(viewModel: PuzzleViewModel) {
             }
         }
 
-        // KEYPAD (1-9)
+        // RIGHT PANE: KEYPAD (1-9)
         Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier
+                .weight(0.9f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.Center
         ) {
             val rows = listOf(listOf(1, 2, 3), listOf(4, 5, 6), listOf(7, 8, 9))
             rows.forEach { row ->
@@ -708,7 +773,7 @@ fun MemoryBreachView(viewModel: PuzzleViewModel) {
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .height(56.dp)
+                                .height(46.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(ColorDeepPurpleElevated)
                                 .border(1.dp, ColorDeepPurpleBorder, RoundedCornerShape(8.dp))
@@ -717,7 +782,7 @@ fun MemoryBreachView(viewModel: PuzzleViewModel) {
                         ) {
                             Text(
                                 text = digit.toString(),
-                                style = MaterialTheme.typography.titleLarge.copy(
+                                style = MaterialTheme.typography.titleMedium.copy(
                                     fontFamily = OrbitronFontFamily,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isShowing) ColorTextDisabled else ColorTextPrimary
@@ -726,6 +791,7 @@ fun MemoryBreachView(viewModel: PuzzleViewModel) {
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
     }
@@ -739,11 +805,17 @@ fun CipherLabView(viewModel: PuzzleViewModel) {
     val errorMsg by viewModel.cipherError.collectAsState()
     val focusManager = LocalFocusManager.current
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column {
+        // LEFT PANE: Cipher text and hints
+        Column(
+            modifier = Modifier
+                .weight(1.1f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -753,9 +825,7 @@ fun CipherLabView(viewModel: PuzzleViewModel) {
                 NyxBadge(text = config.cipherMethod, color = NyxPrimaryBright)
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            NyxElevatedCard {
+            NyxElevatedCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = "ENCRYPTED TRANSMISSION",
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted)
@@ -770,59 +840,72 @@ fun CipherLabView(viewModel: PuzzleViewModel) {
                         letterSpacing = 3.sp
                     )
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = "CLUE: ${config.hintOne}",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
                 )
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
-
-            if (errorMsg != null) {
-                NyxBadge(text = errorMsg ?: "", color = ColorCyberDanger, textColor = ColorCyberDanger, modifier = Modifier.fillMaxWidth())
-                Spacer(modifier = Modifier.height(10.dp))
-            }
-
             Text(
-                text = "ENTER DECRYPTED PLAINTEXT:",
-                style = MaterialTheme.typography.labelMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonCyanBright)
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            OutlinedTextField(
-                value = input,
-                onValueChange = { viewModel.updateCipherInput(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("cipher_solution_input"),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = NyxSuccess,
-                    unfocusedBorderColor = NyxBorder,
-                    focusedTextColor = NyxTextPrimary,
-                    unfocusedTextColor = NyxTextPrimary,
-                    focusedContainerColor = NyxSurface,
-                    unfocusedContainerColor = NyxSurface
-                ),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {
-                    focusManager.clearFocus()
-                    viewModel.submitCipherSolution()
-                })
+                text = "Apply character shift offset to deduce original keyword.",
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = NyxTextMuted)
             )
         }
 
-        NyxButton(
-            text = "VERIFY DECRYPTION",
-            onClick = {
-                focusManager.clearFocus()
-                viewModel.submitCipherSolution()
-            },
-            variant = NyxButtonVariant.SUCCESS,
-            enabled = input.isNotBlank(),
-            modifier = Modifier.fillMaxWidth(),
-            testTag = "cipher_submit_button"
-        )
+        // RIGHT PANE: Plaintext input and submit
+        Column(
+            modifier = Modifier
+                .weight(0.9f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                if (errorMsg != null) {
+                    NyxBadge(text = errorMsg ?: "", color = ColorCyberDanger, textColor = ColorCyberDanger, modifier = Modifier.fillMaxWidth())
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                Text(
+                    text = "ENTER DECRYPTED PLAINTEXT:",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonCyanBright)
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = { viewModel.updateCipherInput(it) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("cipher_solution_input"),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = NyxSuccess,
+                        unfocusedBorderColor = NyxBorder,
+                        focusedTextColor = NyxTextPrimary,
+                        unfocusedTextColor = NyxTextPrimary,
+                        focusedContainerColor = NyxSurface,
+                        unfocusedContainerColor = NyxSurface
+                    ),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {
+                        focusManager.clearFocus()
+                        viewModel.submitCipherSolution()
+                    })
+                )
+            }
+
+            NyxButton(
+                text = "VERIFY DECRYPTION",
+                onClick = {
+                    focusManager.clearFocus()
+                    viewModel.submitCipherSolution()
+                },
+                variant = NyxButtonVariant.SUCCESS,
+                enabled = input.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "cipher_submit_button"
+            )
+        }
     }
 }
 
@@ -837,16 +920,20 @@ fun TerminalChallengeView(viewModel: PuzzleViewModel) {
         listState.animateScrollToItem((lines.size - 1).coerceAtLeast(0))
     }
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        // LEFT PANE: TERMINAL BUFFER SCREEN
+        Column(
+            modifier = Modifier
+                .weight(1.3f)
+                .fillMaxHeight()
+        ) {
             NyxHeaderTag(tag = "SIMULATED MAINFRAME CONSOLE")
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-            // TERMINAL BUFFER SCREEN
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -854,7 +941,7 @@ fun TerminalChallengeView(viewModel: PuzzleViewModel) {
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color(0xFF060608))
                     .border(1.dp, NyxBorderHighlight, RoundedCornerShape(8.dp))
-                    .padding(12.dp)
+                    .padding(10.dp)
             ) {
                 LazyColumn(state = listState) {
                     items(lines) { line ->
@@ -866,49 +953,96 @@ fun TerminalChallengeView(viewModel: PuzzleViewModel) {
                                     else if (line.contains("SUCCESS") || line.contains("GRANTED")) ColorNeonAcidGreen
                                     else if (line.contains("ERROR")) ColorCyberDanger
                                     else ColorNeonCyanBright,
-                                fontSize = 11.5.sp,
-                                lineHeight = 16.sp
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
                             )
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(3.dp))
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // COMMAND INPUT BAR
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        // RIGHT PANE: INPUT & QUICK COMMANDS
+        Column(
+            modifier = Modifier
+                .weight(0.9f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            OutlinedTextField(
-                value = commandInput,
-                onValueChange = { viewModel.terminalCommandInput.value = it },
-                placeholder = { Text("Enter command (e.g. scan, help)", color = NyxTextMuted, fontSize = 12.sp) },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("terminal_command_input"),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = NyxPrimary,
-                    unfocusedBorderColor = NyxBorder,
-                    focusedTextColor = NyxTextPrimary,
-                    unfocusedTextColor = NyxTextPrimary,
-                    focusedContainerColor = NyxSurface,
-                    unfocusedContainerColor = NyxSurface
-                ),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = {
-                    viewModel.executeTerminalCommand(commandInput)
-                })
-            )
-            Spacer(modifier = Modifier.width(8.dp))
+            Column {
+                Text(
+                    text = "COMMAND INTRUSION:",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontFamily = OrbitronFontFamily,
+                        color = ColorNeonCyanBright,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+
+                OutlinedTextField(
+                    value = commandInput,
+                    onValueChange = { viewModel.terminalCommandInput.value = it },
+                    placeholder = { Text("Command (e.g. override, bypass)", color = NyxTextMuted, fontSize = 11.sp) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("terminal_command_input"),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = NyxPrimary,
+                        unfocusedBorderColor = NyxBorder,
+                        focusedTextColor = NyxTextPrimary,
+                        unfocusedTextColor = NyxTextPrimary,
+                        focusedContainerColor = NyxSurface,
+                        unfocusedContainerColor = NyxSurface
+                    ),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = {
+                        viewModel.executeTerminalCommand(commandInput)
+                    })
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Text(
+                    text = "QUICK MACROS:",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = NyxTextMuted, fontSize = 10.sp)
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf("status", "override", "decrypt").forEach { cmd ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(NyxElevatedSurface)
+                                .border(1.dp, NyxBorder, RoundedCornerShape(4.dp))
+                                .clickable { viewModel.terminalCommandInput.value = cmd }
+                                .padding(vertical = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = cmd,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = ShareTechMonoFontFamily,
+                                    color = ColorNeonCyanBright,
+                                    fontSize = 11.sp
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
             NyxButton(
-                text = "EXEC",
+                text = "EXECUTE COMMAND",
                 onClick = { viewModel.executeTerminalCommand(commandInput) },
                 variant = NyxButtonVariant.PRIMARY,
+                modifier = Modifier.fillMaxWidth(),
                 testTag = "terminal_exec_button"
             )
         }

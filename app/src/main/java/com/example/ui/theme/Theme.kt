@@ -22,76 +22,33 @@ import com.example.R
  * ============================================================================
  * NYXAPSE GLOBAL THEME & TYPOGRAPHY SYSTEM
  *
- * Fully supports Dynamic Light and Dark themes, Telegram-inspired transitions,
- * and the Liquid Glass design architecture.
+ * Implements Charcoal Crimson (Dark) and Porcelain Crimson (Light) visual architecture.
  * ============================================================================
  */
-
-// Legacy token aliases to prevent breakages
-val ColorCharcoalBlueSystem = GlassPrimaryBackgroundDark
-val ColorNeonCyan = GlassDeepMaroonBright
-val ColorNeonCyanBright = GlassSecondaryRed
-val ColorNeonCyanDim = GlassDeepMaroon
-val ColorNeonCyanDark = GlassCharcoalSurfaceDark
-val ColorNeonCyanGlow = GlassRedGlow
-
-val ColorDeepPurpleDarkest = GlassPrimaryBackgroundDark
-val ColorDeepPurpleVoid = GlassCharcoalSurfaceDark
-val ColorDeepPurpleSurface = GlassCharcoalSurfaceDark
-val ColorDeepPurpleElevated = GlassCharcoalElevatedDark
-val ColorDeepPurpleContainer = GlassSecondaryBackgroundDark
-val ColorDeepPurpleBorder = GlassBorderDark
-val ColorDeepPurpleHighlight = GlassBorderRedHighlight
-
-val ColorPurplePrimary = GlassPrimaryRed
-val ColorPurpleBright = GlassSecondaryRed
-val ColorPurpleDeep = GlassDeepMaroonBright
-val ColorNeonAcidGreen = GlassPrimaryRed
-
-val ColorCyberDanger = GlassPrimaryRed
-val ColorWarningOrange = GlassSecondaryRed
-val ColorTextPrimary = GlassTextPrimaryDark
-val ColorTextSecondary = GlassTextSecondaryDark
-val ColorTextMuted = GlassTextMutedDark
-val ColorTextDisabled = GlassTextDisabledDark
-
-val ColorBackground: Color = GlassPrimaryBackgroundDark
-val ColorSurface: Color = GlassCharcoalSurfaceDark
-val ColorElevatedSurface: Color = GlassCharcoalElevatedDark
-val ColorBorder: Color = GlassBorderDark
-val ColorPrimary: Color = GlassPrimaryRed
-val ColorPrimaryBright: Color = GlassSecondaryRed
-val ColorSuccess: Color = GlassPrimaryRed
-val ColorWarning: Color = GlassSecondaryRed
-val ColorDanger: Color = GlassPrimaryRed
 
 val NyxBackground: Color = GlassPrimaryBackgroundDark
 val NyxSurface: Color = GlassCharcoalSurfaceDark
 val NyxElevatedSurface: Color = GlassCharcoalElevatedDark
 val NyxBorder: Color = GlassBorderDark
-val NyxBorderHighlight: Color = GlassBorderRedHighlight
-
-val NyxPrimary: Color = GlassPrimaryRed
-val NyxPrimaryBright: Color = GlassSecondaryRed
+val NyxBorderHighlight: Color = GlassActiveGlassBorderDark
+val NyxPrimary: Color = GlassPrimaryAccentDark
+val NyxPrimaryBright: Color = GlassSecondaryAccentDark
 val NyxPrimaryDark: Color = GlassDeepMaroonBright
+val NyxSuccess: Color = GlassPrimaryAccentDark
+val NyxSuccessDark: Color = GlassBorderDark
+val NyxWarning: Color = GlassSecondaryAccentDark
+val NyxDanger: Color = GlassPrimaryAccentDark
+val NyxTextPrimary: Color = GlassPrimaryTextDark
+val NyxTextSecondary: Color = GlassSecondaryTextDark
+val NyxTextMuted: Color = GlassMutedTextDark
+val NyxTextDisabled: Color = GlassDisabledTextDark
 
-val NyxSuccess: Color = GlassPrimaryRed
-val NyxSuccessDark: Color = GlassDeepMaroon
-
-val NyxWarning: Color = GlassSecondaryRed
-val NyxDanger: Color = GlassPrimaryRed
-
-val NyxTextPrimary: Color = GlassTextPrimaryDark
-val NyxTextSecondary: Color = GlassTextSecondaryDark
-val NyxTextMuted: Color = GlassTextMutedDark
-val NyxTextDisabled: Color = GlassTextDisabledDark
-
-// 3D Space Particle Spectrum (White Particle Effect as requested)
-val ParticleSoftViolet = Color.White                      // Pure White (#FFFFFF)
-val ParticleElectricViolet = Color(0xFFF5F5F5)            // High-luminance white (#F5F5F5)
-val ParticleAcidGreen = Color.White                       // Pure White (#FFFFFF)
-val ParticleDistantGray = Color(0xCCFFFFFF)               // Luminous White with 80% opacity
-val ParticleExtremelyDistant = Color(0x80FFFFFF)          // Distant White with 50% opacity
+// Particle Spectrum defaults
+val ParticleSoftViolet = Color.White
+val ParticleElectricViolet = Color(0xFFF5F5F5)
+val ParticleAcidGreen = Color.White
+val ParticleDistantGray = Color(0xCCFFFFFF)
+val ParticleExtremelyDistant = Color(0x80FFFFFF)
 
 /**
  * ============================================================================
@@ -240,63 +197,63 @@ val CyberpunkTypography = Typography(
  * ============================================================================
  */
 val TacticalDarkColorScheme: ColorScheme = darkColorScheme(
-    primary = GlassPrimaryRed,                      // Primary red accent (#FF3B45)
-    onPrimary = Color(0xFF242424),                  // Charcoal text on filled red button
-    primaryContainer = GlassDeepMaroon,             // Dark maroon container (#3B0A16)
-    onPrimaryContainer = GlassPrimaryRed,           // Red text
-    inversePrimary = GlassSecondaryRed,
-    secondary = GlassDeepMaroon,                    // Dark maroon (#3B0A16)
-    onSecondary = GlassPrimaryRed,                  // Red text
+    primary = GlassPrimaryAccentDark,
+    onPrimary = GlassButtonTextDark,
+    primaryContainer = GlassBorderDark,
+    onPrimaryContainer = GlassPrimaryAccentDark,
+    inversePrimary = GlassSecondaryAccentDark,
+    secondary = GlassBorderDark,
+    onSecondary = GlassPrimaryAccentDark,
     secondaryContainer = GlassCharcoalElevatedDark,
-    onSecondaryContainer = GlassTextPrimaryDark,
+    onSecondaryContainer = GlassPrimaryTextDark,
     tertiary = GlassDeepMaroonBright,
-    onTertiary = GlassPrimaryRed,
+    onTertiary = GlassPrimaryAccentDark,
     tertiaryContainer = GlassSecondaryBackgroundDark,
-    onTertiaryContainer = GlassTextPrimaryDark,
-    background = GlassPrimaryBackgroundDark,        // Charcoal (#242424)
-    onBackground = GlassTextPrimaryDark,            // Red text (#FF3B45)
-    surface = GlassCharcoalSurfaceDark,             // Charcoal surface (#242424)
-    onSurface = GlassTextPrimaryDark,               // Red text (#FF3B45)
+    onTertiaryContainer = GlassPrimaryTextDark,
+    background = GlassPrimaryBackgroundDark,
+    onBackground = GlassPrimaryTextDark,
+    surface = GlassCharcoalSurfaceDark,
+    onSurface = GlassPrimaryTextDark,
     surfaceVariant = GlassCharcoalElevatedDark,
-    onSurfaceVariant = GlassTextSecondaryDark,      // Red secondary (#FF6B74)
+    onSurfaceVariant = GlassSecondaryTextDark,
     surfaceTint = Color.Transparent,
-    outline = GlassBorderDark,                      // Dark maroon border (#3B0A16)
-    outlineVariant = GlassBorderMaroon,             // Dark maroon (#3B0A16)
-    error = GlassPrimaryRed,
-    onError = Color(0xFF242424),
-    errorContainer = GlassDeepMaroon,
-    onErrorContainer = GlassSecondaryRed,
-    scrim = Color(0xFF242424)
+    outline = GlassBorderDark,
+    outlineVariant = GlassDividerDark,
+    error = GlassPrimaryAccentDark,
+    onError = GlassButtonTextDark,
+    errorContainer = GlassBorderDark,
+    onErrorContainer = GlassSecondaryAccentDark,
+    scrim = GlassPrimaryBackgroundDark
 )
 
 val TacticalLightColorScheme: ColorScheme = lightColorScheme(
-    primary = GlassPrimaryRed,                      // Primary red accent (#FF3B45)
-    onPrimary = Color(0xFF242424),                  // Charcoal text on filled red button
-    primaryContainer = GlassDeepMaroon,             // Dark maroon container (#3B0A16)
-    onPrimaryContainer = GlassPrimaryRed,
-    inversePrimary = GlassSecondaryRed,
-    secondary = GlassDeepMaroon,
-    onSecondary = GlassPrimaryRed,
-    secondaryContainer = GlassCharcoalElevatedLight,
-    onSecondaryContainer = GlassTextPrimaryLight,
-    tertiary = GlassDeepMaroonBright,
-    onTertiary = GlassPrimaryRed,
-    tertiaryContainer = GlassSecondaryBackgroundLight,
-    onTertiaryContainer = GlassTextPrimaryLight,
-    background = GlassPrimaryBackgroundLight,       // Adjusted charcoal background (#2E2E2E)
-    onBackground = GlassTextPrimaryLight,           // Red text (#FF3B45)
-    surface = GlassCharcoalSurfaceLight,            // Charcoal surface (#303030)
-    onSurface = GlassTextPrimaryLight,              // Red text (#FF3B45)
-    surfaceVariant = GlassCharcoalElevatedLight,
-    onSurfaceVariant = GlassTextSecondaryLight,     // Red secondary (#FF6B74)
+    primary = GlassPrimaryAccentLight,
+    onPrimary = GlassButtonTextLight,
+    primaryContainer = GlassBorderLight,
+    onPrimaryContainer = GlassPrimaryTextLight,
+    inversePrimary = GlassSecondaryAccentLight,
+    secondary = GlassMutedAccentLight,
+    onSecondary = GlassButtonTextLight,
+    secondaryContainer = GlassSecondaryBackgroundLight,
+    onSecondaryContainer = GlassPrimaryTextLight,
+    tertiary = GlassSecondaryAccentLight,
+    onTertiary = GlassButtonTextLight,
+    tertiaryContainer = GlassInputBackgroundLight,
+    onTertiaryContainer = GlassPrimaryTextLight,
+    background = GlassPrimaryBackgroundLight,
+    onBackground = GlassPrimaryTextLight,
+    surface = GlassCharcoalSurfaceLight,
+    onSurface = GlassPrimaryTextLight,
+    surfaceVariant = GlassSecondaryBackgroundLight,
+    onSurfaceVariant = GlassSecondaryTextLight,
     surfaceTint = Color.Transparent,
-    outline = GlassBorderLight,                     // Dark maroon border (#3B0A16)
-    outlineVariant = GlassDeepMaroon,               // Dark maroon (#3B0A16)
-    error = GlassPrimaryRed,
-    onError = Color(0xFF242424),
-    errorContainer = GlassDeepMaroon,
-    onErrorContainer = GlassSecondaryRed,
-    scrim = Color(0xFF242424)
+    outline = GlassBorderLight,
+    outlineVariant = GlassDividerLight,
+    error = GlassPrimaryAccentLight,
+    onError = GlassButtonTextLight,
+    errorContainer = GlassBorderLight,
+    onErrorContainer = GlassPrimaryTextLight,
+    scrim = GlassPrimaryBackgroundLight
 )
 
 val TacticalVoidColorScheme: ColorScheme = TacticalDarkColorScheme
@@ -305,36 +262,31 @@ val EarthyGreenColorScheme: ColorScheme = TacticalDarkColorScheme
 val NyxColorScheme: ColorScheme = TacticalDarkColorScheme
 
 data class NyxExtendedColors(
+    val isDark: Boolean = true,
     val background: Color = GlassPrimaryBackgroundDark,
+    val secondaryBackground: Color = GlassSecondaryBackgroundDark,
     val surface: Color = GlassCharcoalSurfaceDark,
     val elevatedSurface: Color = GlassCharcoalElevatedDark,
+    val inputBackground: Color = GlassInputBackgroundDark,
+    val divider: Color = GlassDividerDark,
     val border: Color = GlassBorderDark,
-    val borderHighlight: Color = GlassBorderRedHighlight,
-    val primary: Color = GlassPrimaryRed,
-    val primaryBright: Color = GlassSecondaryRed,
-    val success: Color = GlassPrimaryRed,
-    val warning: Color = ColorWarningOrange,
-    val danger: Color = GlassPrimaryRed,
-    val textPrimary: Color = GlassTextPrimaryDark,
-    val textSecondary: Color = GlassTextSecondaryDark,
-    val textMuted: Color = GlassTextMutedDark,
-    val neonCyan: Color = GlassDeepMaroonBright,
-    val neonCyanBright: Color = GlassSecondaryRed,
-    val neonCyanDim: Color = GlassDeepMaroon,
-    val neonCyanGlow: Color = GlassRedGlow,
-    val deepPurpleDarkest: Color = GlassPrimaryBackgroundDark,
-    val deepPurpleVoid: Color = GlassCharcoalSurfaceDark,
-    val deepPurpleSurface: Color = GlassCharcoalSurfaceDark,
-    val deepPurpleElevated: Color = GlassCharcoalElevatedDark,
-    val deepPurpleContainer: Color = GlassSecondaryBackgroundDark,
-    val deepPurpleBorder: Color = GlassBorderDark,
-    val purplePrimary: Color = GlassPrimaryRed,
-    val purpleBright: Color = GlassSecondaryRed,
-    val particleSoftViolet: Color = ParticleSoftViolet,
-    val particleElectricViolet: Color = ParticleElectricViolet,
-    val particleAcidGreen: Color = ParticleAcidGreen,
-    val particleDistantGray: Color = ParticleDistantGray,
-    val particleExtremelyDistant: Color = ParticleExtremelyDistant
+    val borderHighlight: Color = GlassActiveGlassBorderDark,
+    val primary: Color = GlassPrimaryAccentDark,
+    val primaryBright: Color = GlassSecondaryAccentDark,
+    val mutedAccent: Color = GlassMutedAccentDark,
+    val disabledAccent: Color = GlassDisabledAccentDark,
+    val success: Color = GlassPrimaryAccentDark,
+    val warning: Color = GlassSecondaryAccentDark,
+    val danger: Color = GlassPrimaryAccentDark,
+    val textPrimary: Color = GlassPrimaryTextDark,
+    val textSecondary: Color = GlassSecondaryTextDark,
+    val textMuted: Color = GlassMutedTextDark,
+    val textDisabled: Color = GlassDisabledTextDark,
+    val buttonText: Color = GlassButtonTextDark,
+    val particleColor: Color = GlassParticleDark,
+    val secondaryParticleColor: Color = GlassSecondaryParticleDark,
+    val specularHighlight: Color = GlassSpecularHighlightDark,
+    val ambientGlow: Color = GlassRedAmbientGlowDark
 )
 
 val LocalNyxColors = staticCompositionLocalOf { NyxExtendedColors() }
@@ -367,16 +319,28 @@ fun NyxapseTheme(
     val colorScheme = if (isDark) TacticalDarkColorScheme else TacticalLightColorScheme
     val extendedColors = remember(isDark, animatedGlassColors) {
         NyxExtendedColors(
+            isDark = isDark,
             background = animatedGlassColors.background,
+            secondaryBackground = animatedGlassColors.secondaryBackground,
             surface = animatedGlassColors.surface,
             elevatedSurface = animatedGlassColors.elevatedSurface,
+            inputBackground = animatedGlassColors.inputBackground,
+            divider = animatedGlassColors.divider,
             border = animatedGlassColors.border,
             borderHighlight = animatedGlassColors.borderHighlight,
             primary = animatedGlassColors.primaryAccent,
             primaryBright = animatedGlassColors.secondaryAccent,
+            mutedAccent = animatedGlassColors.mutedAccent,
+            disabledAccent = animatedGlassColors.disabledAccent,
             textPrimary = animatedGlassColors.textPrimary,
             textSecondary = animatedGlassColors.textSecondary,
-            textMuted = animatedGlassColors.textMuted
+            textMuted = animatedGlassColors.textMuted,
+            textDisabled = animatedGlassColors.textDisabled,
+            buttonText = animatedGlassColors.buttonText,
+            particleColor = animatedGlassColors.particleColor,
+            secondaryParticleColor = animatedGlassColors.secondaryParticleColor,
+            specularHighlight = animatedGlassColors.specularHighlight,
+            ambientGlow = animatedGlassColors.ambientGlow
         )
     }
 
@@ -413,15 +377,7 @@ object NyxTheme {
 }
 
 /**
- * ============================================================================
- * CENTRALIZED LIQUID GLASS THEME PROVIDER
- *
- * Implements a global 'Liquid Glass' theme system using:
- * - Translucent charcoal (#242424) surfaces
- * - Dark maroon (#3B0A16) borders and outlines
- * - Red (#FF3B45) typography for headers, labels, descriptions, and content
- * Applied globally to all UI components using Material 3's Theme system.
- * ============================================================================
+ * Centralized Liquid Glass Theme Provider
  */
 @Composable
 fun LiquidGlassThemeProvider(

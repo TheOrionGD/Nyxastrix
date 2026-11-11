@@ -14,36 +14,41 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.ui.theme.*
 
 /**
  * ============================================================================
  * LIQUID GLASS REUSABLE UI COMPONENTS
  *
- * Implements the Liquid Glass / Frosted Glass visual design system:
+ * Implements the Apple-inspired Liquid Glass / Frosted Glass visual design system:
  * - Content-aware sizing without fixed heights to prevent text overflow.
  * - Minimum 48dp touch targets on interactive controls.
- * - Thin, low-opacity glass borders.
- * - Restrained red (#E53945) and maroon (#390D18) accents.
+ * - Spring-based button press micro-interactions.
+ * - Pure Charcoal Crimson (#242424 / #FF3B45) & Porcelain Crimson (#FAF8F8 / #D92335).
  * - High-contrast text readability in both Light and Dark themes.
  * ============================================================================
  */
@@ -107,7 +112,7 @@ fun LiquidGlassElevatedCard(
     LiquidGlassCard(
         modifier = modifier,
         shape = shape,
-        backgroundColor = glass.elevatedSurface.copy(alpha = if (glass.isDark) 0.85f else 0.95f),
+        backgroundColor = glass.elevatedSurface.copy(alpha = if (glass.isDark) 0.88f else 0.98f),
         borderColor = actualBorder,
         borderWidth = 1.2.dp,
         contentPadding = contentPadding,
@@ -152,25 +157,25 @@ fun LiquidGlassButton(
 
     val containerColor = when (variant) {
         LiquidGlassButtonVariant.PRIMARY -> glass.primaryAccent
-        LiquidGlassButtonVariant.SECONDARY -> glass.surface.copy(alpha = 0.75f)
-        LiquidGlassButtonVariant.MAROON -> GlassDeepMaroon
-        LiquidGlassButtonVariant.DANGER -> GlassPrimaryRed
+        LiquidGlassButtonVariant.SECONDARY -> glass.surface.copy(alpha = if (glass.isDark) 0.85f else 0.95f)
+        LiquidGlassButtonVariant.MAROON -> if (glass.isDark) glass.border else glass.borderMaroon
+        LiquidGlassButtonVariant.DANGER -> glass.primaryAccent
         LiquidGlassButtonVariant.GHOST -> Color.Transparent
     }
 
     val contentColor = when (variant) {
-        LiquidGlassButtonVariant.PRIMARY -> Color(0xFF242424) // Charcoal on red
-        LiquidGlassButtonVariant.SECONDARY -> glass.textPrimary // Red
-        LiquidGlassButtonVariant.MAROON -> glass.textPrimary // Red on maroon
-        LiquidGlassButtonVariant.DANGER -> Color(0xFF242424) // Charcoal on red
+        LiquidGlassButtonVariant.PRIMARY -> glass.buttonText
+        LiquidGlassButtonVariant.SECONDARY -> glass.textPrimary
+        LiquidGlassButtonVariant.MAROON -> if (glass.isDark) glass.textPrimary else glass.primaryAccent
+        LiquidGlassButtonVariant.DANGER -> glass.buttonText
         LiquidGlassButtonVariant.GHOST -> glass.primaryAccent
     }
 
     val borderStroke = when (variant) {
         LiquidGlassButtonVariant.PRIMARY -> BorderStroke(1.dp, glass.secondaryAccent.copy(alpha = 0.6f))
         LiquidGlassButtonVariant.SECONDARY -> BorderStroke(1.dp, glass.border)
-        LiquidGlassButtonVariant.MAROON -> BorderStroke(1.dp, GlassDeepMaroonBright)
-        LiquidGlassButtonVariant.DANGER -> BorderStroke(1.dp, GlassSecondaryRed)
+        LiquidGlassButtonVariant.MAROON -> BorderStroke(1.dp, glass.borderHighlight)
+        LiquidGlassButtonVariant.DANGER -> BorderStroke(1.dp, glass.secondaryAccent)
         LiquidGlassButtonVariant.GHOST -> BorderStroke(1.dp, glass.primaryAccent.copy(alpha = 0.6f))
     }
 
@@ -190,7 +195,7 @@ fun LiquidGlassButton(
             containerColor = containerColor,
             contentColor = contentColor,
             disabledContainerColor = glass.surface.copy(alpha = 0.35f),
-            disabledContentColor = glass.textMuted
+            disabledContentColor = glass.textDisabled
         ),
         border = borderStroke,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
@@ -245,7 +250,7 @@ fun LiquidGlassTopBar(
         modifier = modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .background(glass.background.copy(alpha = if (glass.isDark) 0.80f else 0.90f))
+            .background(glass.background.copy(alpha = if (glass.isDark) 0.85f else 0.95f))
             .border(
                 BorderStroke(
                     1.dp,
@@ -318,8 +323,8 @@ fun LiquidGlassBadge(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(accentColor.copy(alpha = 0.16f))
-            .border(BorderStroke(1.dp, accentColor.copy(alpha = 0.45f)), RoundedCornerShape(6.dp))
+            .background(accentColor.copy(alpha = if (glass.isDark) 0.16f else 0.12f))
+            .border(BorderStroke(1.dp, accentColor.copy(alpha = 0.50f)), RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -338,7 +343,7 @@ fun LiquidGlassBadge(
 }
 
 /**
- * Modern Segmented Control for theme mode or option selection.
+ * Modern Segmented Control with spring-animated selected tab indicator.
  */
 @Composable
 fun <T> LiquidGlassSegmentedControl(
@@ -353,7 +358,7 @@ fun <T> LiquidGlassSegmentedControl(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(glass.surface.copy(alpha = 0.6f))
+            .background(glass.surface.copy(alpha = if (glass.isDark) 0.65f else 0.90f))
             .border(BorderStroke(1.dp, glass.border), RoundedCornerShape(12.dp))
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -377,11 +382,7 @@ fun <T> LiquidGlassSegmentedControl(
                 label = "segBg"
             )
             val textColor by animateColorAsState(
-                targetValue = if (isSelected) {
-                    Color(0xFF242424) // Charcoal text on filled red selector
-                } else {
-                    glass.textSecondary // Red text
-                },
+                targetValue = if (isSelected) glass.buttonText else glass.textSecondary,
                 animationSpec = tween(220),
                 label = "segText"
             )
@@ -415,6 +416,136 @@ fun <T> LiquidGlassSegmentedControl(
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Premium Frosted Liquid Glass Text Field
+ */
+@Composable
+fun LiquidGlassTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    label: String? = null,
+    singleLine: Boolean = true,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    testTag: String = "liquid_glass_input"
+) {
+    val glass = LocalGlassColors.current
+
+    Column(modifier = modifier) {
+        if (label != null) {
+            Text(
+                text = label.uppercase(),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontFamily = OrbitronFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    color = glass.textPrimary
+                ),
+                modifier = Modifier.padding(bottom = 6.dp)
+            )
+        }
+
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(testTag),
+            enabled = enabled,
+            singleLine = singleLine,
+            shape = RoundedCornerShape(12.dp),
+            placeholder = {
+                Text(
+                    text = placeholder,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = ShareTechMonoFontFamily,
+                        color = glass.textMuted
+                    )
+                )
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = glass.primaryAccent,
+                unfocusedBorderColor = glass.border,
+                focusedTextColor = glass.textPrimary,
+                unfocusedTextColor = glass.textPrimary,
+                focusedContainerColor = glass.inputBackground,
+                unfocusedContainerColor = glass.inputBackground,
+                cursorColor = glass.primaryAccent
+            ),
+            textStyle = MaterialTheme.typography.bodyMedium.copy(
+                fontFamily = ShareTechMonoFontFamily,
+                color = glass.textPrimary
+            ),
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions
+        )
+    }
+}
+
+/**
+ * Premium Liquid Glass Modal Dialog with realistic frosted backdrop blur and specular border
+ */
+@Composable
+fun LiquidGlassDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    content: @Composable () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null
+) {
+    val glass = LocalGlassColors.current
+
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            LiquidGlassCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight(),
+                shape = RoundedCornerShape(20.dp),
+                backgroundColor = glass.surface.copy(alpha = if (glass.isDark) 0.95f else 0.98f),
+                borderColor = glass.borderHighlight
+            ) {
+                Text(
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = OrbitronFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = glass.textPrimary
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                content()
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (dismissButton != null) {
+                        dismissButton()
+                        Spacer(modifier = Modifier.width(10.dp))
+                    }
+                    confirmButton()
+                }
             }
         }
     }

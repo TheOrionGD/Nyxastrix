@@ -35,6 +35,7 @@ fun InventoryScreen(
 ) {
     var selectedCategory by remember { mutableStateOf<ItemCategory?>(null) }
     var itemToUpgrade by remember { mutableStateOf<InventoryItem?>(null) }
+    val glass = LocalGlassColors.current
 
     val filteredItems = if (selectedCategory == null) items else items.filter { it.category == selectedCategory }
 
@@ -61,8 +62,8 @@ fun InventoryScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isAllSelected) NyxPrimary else NyxElevatedSurface)
-                        .border(1.dp, if (isAllSelected) NyxPrimaryBright else NyxBorder, RoundedCornerShape(8.dp))
+                        .background(if (isAllSelected) glass.primaryAccent else glass.surface)
+                        .border(1.dp, if (isAllSelected) glass.borderHighlight else glass.border, RoundedCornerShape(8.dp))
                         .clickable { selectedCategory = null }
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
@@ -71,7 +72,7 @@ fun InventoryScreen(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = if (isAllSelected) ColorDeepPurpleDarkest else ColorTextSecondary
+                            color = if (isAllSelected) glass.buttonText else glass.textSecondary
                         )
                     )
                 }
@@ -81,8 +82,8 @@ fun InventoryScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isSelected) NyxPrimary else NyxElevatedSurface)
-                        .border(1.dp, if (isSelected) NyxPrimaryBright else NyxBorder, RoundedCornerShape(8.dp))
+                        .background(if (isSelected) glass.primaryAccent else glass.surface)
+                        .border(1.dp, if (isSelected) glass.borderHighlight else glass.border, RoundedCornerShape(8.dp))
                         .clickable { selectedCategory = cat }
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
@@ -91,7 +92,7 @@ fun InventoryScreen(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) ColorDeepPurpleDarkest else ColorTextSecondary
+                            color = if (isSelected) glass.buttonText else glass.textSecondary
                         )
                     )
                 }
@@ -120,22 +121,22 @@ fun InventoryScreen(
         itemToUpgrade?.let { item ->
             AlertDialog(
                 onDismissRequest = { itemToUpgrade = null },
-                containerColor = ColorDeepPurpleVoid,
-                titleContentColor = ColorTextPrimary,
-                textContentColor = ColorTextSecondary,
-                title = { Text("UPGRADE ${item.name.uppercase()}", fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonCyanBright) },
+                containerColor = glass.surface,
+                titleContentColor = glass.primaryAccent,
+                textContentColor = glass.textSecondary,
+                title = { Text("UPGRADE ${item.name.uppercase()}", fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.primaryAccent) },
                 text = {
                     Column {
-                        Text(item.description, fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                        Text(item.description, fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Next Tier: Level ${item.upgradeLevel + 1}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen)
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, fontWeight = FontWeight.Bold, color = glass.secondaryAccent)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Cost: ${item.upgradeCost} Credits (Current: $credits)",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorWarningOrange)
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.primaryAccent)
                         )
                     }
                 },
@@ -169,7 +170,8 @@ fun InventoryItemCard(
     onToggleEquip: () -> Unit,
     onUpgradeClick: () -> Unit
 ) {
-    val borderColor = if (item.isEquipped) NyxSuccess else NyxBorder
+    val glass = LocalGlassColors.current
+    val borderColor = if (item.isEquipped) glass.primaryAccent.copy(alpha = 0.6f) else glass.border
 
     NyxElevatedCard(borderColor = borderColor) {
         Row(
@@ -188,14 +190,14 @@ fun InventoryItemCard(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = ColorTextPrimary
+                        color = glass.textPrimary
                     ),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 if (item.upgradeLevel > 1) {
                     Spacer(modifier = Modifier.width(6.dp))
-                    NyxBadge(text = "+${item.upgradeLevel}", color = NyxSuccess)
+                    NyxBadge(text = "+${item.upgradeLevel}", color = glass.primaryAccent)
                 }
             }
             RarityBadge(rarity = item.rarity)
@@ -205,7 +207,7 @@ fun InventoryItemCard(
 
         Text(
             text = item.description,
-            style = MaterialTheme.typography.bodyMedium.copy(color = NyxTextSecondary)
+            style = MaterialTheme.typography.bodyMedium.copy(color = glass.textSecondary)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -219,7 +221,7 @@ fun InventoryItemCard(
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = ColorNeonAcidGreen
+                    color = glass.secondaryAccent
                 )
             )
             Text(
@@ -227,7 +229,7 @@ fun InventoryItemCard(
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = ColorNeonCyanBright
+                    color = glass.primaryAccent
                 )
             )
         }

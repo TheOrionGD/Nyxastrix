@@ -69,22 +69,25 @@ fun NyxButton(
     )
 
     val bgColor = when (variant) {
-        NyxButtonVariant.PRIMARY -> glass.primaryAccent
+        NyxButtonVariant.PRIMARY,
         NyxButtonVariant.SUCCESS -> glass.primaryAccent
-        NyxButtonVariant.WARNING -> ColorWarningOrange
-        NyxButtonVariant.DANGER -> GlassPrimaryRed
+        NyxButtonVariant.WARNING -> glass.secondaryAccent
+        NyxButtonVariant.DANGER -> glass.primaryAccent
         NyxButtonVariant.GHOST -> Color.Transparent
     }
+
     val contentColor = when (variant) {
         NyxButtonVariant.PRIMARY,
-        NyxButtonVariant.SUCCESS -> if (glass.isDark) Color(0xFF101010) else Color.White
-        NyxButtonVariant.WARNING -> Color(0xFF101010)
-        NyxButtonVariant.DANGER -> Color.White
+        NyxButtonVariant.SUCCESS,
+        NyxButtonVariant.WARNING,
+        NyxButtonVariant.DANGER -> glass.buttonText
         NyxButtonVariant.GHOST -> glass.primaryAccent
     }
+
     val borderStroke = when (variant) {
         NyxButtonVariant.GHOST -> BorderStroke(1.dp, glass.primaryAccent.copy(alpha = 0.6f))
-        NyxButtonVariant.PRIMARY -> BorderStroke(1.dp, glass.secondaryAccent.copy(alpha = 0.45f))
+        NyxButtonVariant.PRIMARY,
+        NyxButtonVariant.SUCCESS -> BorderStroke(1.dp, glass.secondaryAccent.copy(alpha = 0.45f))
         else -> null
     }
 
@@ -104,7 +107,7 @@ fun NyxButton(
             containerColor = bgColor,
             contentColor = contentColor,
             disabledContainerColor = glass.surface.copy(alpha = 0.35f),
-            disabledContentColor = glass.textMuted
+            disabledContentColor = glass.textDisabled
         ),
         border = borderStroke,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
@@ -188,14 +191,18 @@ fun NyxElevatedCard(
 fun NyxBadge(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = ColorNeonCyan,
-    textColor: Color = Color.White
+    color: Color? = null,
+    textColor: Color? = null
 ) {
+    val glass = LocalGlassColors.current
+    val actualColor = color ?: glass.primaryAccent
+    val actualTextColor = textColor ?: actualColor
+
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(color.copy(alpha = 0.18f))
-            .border(BorderStroke(1.dp, color.copy(alpha = 0.6f)), RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(6.dp))
+            .background(actualColor.copy(alpha = if (glass.isDark) 0.18f else 0.12f))
+            .border(BorderStroke(1.dp, actualColor.copy(alpha = 0.55f)), RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -204,7 +211,7 @@ fun NyxBadge(
             style = MaterialTheme.typography.labelSmall.copy(
                 fontFamily = ShareTechMonoFontFamily,
                 fontWeight = FontWeight.Bold,
-                color = textColor,
+                color = actualTextColor,
                 letterSpacing = 0.8.sp
             )
         )
@@ -213,23 +220,25 @@ fun NyxBadge(
 
 @Composable
 fun ThreatBadge(threatLevel: ThreatLevel, modifier: Modifier = Modifier) {
+    val glass = LocalGlassColors.current
     val (color, text) = when (threatLevel) {
-        ThreatLevel.EASY -> ColorNeonAcidGreen to "THREAT: LOW"
-        ThreatLevel.NORMAL -> ColorNeonCyanBright to "THREAT: MED"
-        ThreatLevel.HARD -> ColorWarningOrange to "THREAT: HIGH"
-        ThreatLevel.EXTREME -> ColorCyberDanger to "THREAT: CRIT"
+        ThreatLevel.EASY -> glass.secondaryAccent to "THREAT: LOW"
+        ThreatLevel.NORMAL -> glass.primaryAccent to "THREAT: MED"
+        ThreatLevel.HARD -> glass.secondaryAccent to "THREAT: HIGH"
+        ThreatLevel.EXTREME -> glass.primaryAccent to "THREAT: CRIT"
     }
     NyxBadge(text = text, modifier = modifier, color = color, textColor = color)
 }
 
 @Composable
 fun RarityBadge(rarity: Rarity, modifier: Modifier = Modifier) {
+    val glass = LocalGlassColors.current
     val color = when (rarity) {
-        Rarity.COMMON -> RarityCommon
-        Rarity.UNCOMMON -> RarityUncommon
-        Rarity.RARE -> RarityRare
-        Rarity.EPIC -> RarityEpic
-        Rarity.LEGENDARY -> RarityLegendary
+        Rarity.COMMON -> glass.textSecondary
+        Rarity.UNCOMMON -> glass.mutedAccent
+        Rarity.RARE -> glass.secondaryAccent
+        Rarity.EPIC -> glass.primaryAccent
+        Rarity.LEGENDARY -> glass.primaryAccent
     }
     NyxBadge(text = rarity.label, modifier = modifier, color = color, textColor = color)
 }
@@ -238,24 +247,28 @@ fun RarityBadge(rarity: Rarity, modifier: Modifier = Modifier) {
 fun NyxProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    color: Color = ColorNeonCyan,
-    trackColor: Color = ColorDeepPurpleContainer,
+    color: Color? = null,
+    trackColor: Color? = null,
     height: Dp = 6.dp
 ) {
+    val glass = LocalGlassColors.current
+    val activeColor = color ?: glass.primaryAccent
+    val inactiveTrackColor = trackColor ?: glass.surface.copy(alpha = if (glass.isDark) 0.6f else 0.85f)
     val clamped = progress.coerceIn(0f, 1f)
+
     Box(
         modifier = modifier
             .height(height)
             .fillMaxWidth()
             .clip(RoundedCornerShape(height / 2))
-            .background(trackColor)
+            .background(inactiveTrackColor)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(clamped)
                 .clip(RoundedCornerShape(height / 2))
-                .background(color)
+                .background(activeColor)
         )
     }
 }
@@ -267,6 +280,8 @@ fun NyxXpBar(
     progress: Float,
     modifier: Modifier = Modifier
 ) {
+    val glass = LocalGlassColors.current
+
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -278,21 +293,21 @@ fun NyxXpBar(
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = ColorNeonCyanBright
+                    color = glass.textPrimary
                 )
             )
             Text(
                 text = "$currentXp XP",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
-                    color = ColorTextSecondary
+                    color = glass.textSecondary
                 )
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
         NyxProgressBar(
             progress = progress,
-            color = ColorNeonCyan,
+            color = glass.primaryAccent,
             height = 8.dp
         )
     }
@@ -303,9 +318,12 @@ fun NyxStatBar(
     label: String,
     value: Int,
     maxValue: Int = 50,
-    color: Color = ColorNeonAcidGreen,
+    color: Color? = null,
     modifier: Modifier = Modifier
 ) {
+    val glass = LocalGlassColors.current
+    val activeColor = color ?: glass.primaryAccent
+
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -315,7 +333,7 @@ fun NyxStatBar(
                 text = label.uppercase(),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
-                    color = ColorTextSecondary
+                    color = glass.textSecondary
                 )
             )
             Text(
@@ -323,14 +341,14 @@ fun NyxStatBar(
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontFamily = ShareTechMonoFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = color
+                    color = activeColor
                 )
             )
         }
         Spacer(modifier = Modifier.height(3.dp))
         NyxProgressBar(
             progress = (value.toFloat() / maxValue.toFloat()).coerceIn(0f, 1f),
-            color = color,
+            color = activeColor,
             height = 5.dp
         )
     }
@@ -372,7 +390,7 @@ fun NyxTopBar(
                             .testTag("nav_back_button")
                     ) {
                         Text(
-                            text = "◄",
+                            text = "◀",
                             style = MaterialTheme.typography.titleLarge.copy(color = glass.primaryAccent)
                         )
                     }
@@ -394,7 +412,7 @@ fun NyxTopBar(
                         Text(
                             text = "// AGENT: $callsign" + if (level != null) " [LVL $level]" else "",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                color = ColorNeonCyanDim,
+                                color = glass.textSecondary,
                                 fontFamily = ShareTechMonoFontFamily
                             )
                         )
@@ -407,8 +425,8 @@ fun NyxTopBar(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
-                            .background(ColorDeepPurpleElevated)
-                            .border(BorderStroke(1.dp, ColorDeepPurpleBorder), RoundedCornerShape(6.dp))
+                            .background(glass.elevatedSurface)
+                            .border(BorderStroke(1.dp, glass.border), RoundedCornerShape(6.dp))
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
@@ -416,7 +434,7 @@ fun NyxTopBar(
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontFamily = ShareTechMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorWarningOrange
+                                color = glass.secondaryAccent
                             )
                         )
                     }
@@ -430,13 +448,14 @@ fun NyxTopBar(
 
 @Composable
 fun NyxHeaderTag(tag: String, modifier: Modifier = Modifier) {
+    val glass = LocalGlassColors.current
     Text(
         text = "// ${tag.uppercase()} //",
         style = MaterialTheme.typography.labelSmall.copy(
             fontFamily = ShareTechMonoFontFamily,
             letterSpacing = 1.5.sp,
-            color = ColorNeonCyanBright.copy(alpha = 0.85f),
-            fontWeight = FontWeight.SemiBold
+            color = glass.primaryAccent,
+            fontWeight = FontWeight.Bold
         ),
         modifier = modifier
     )
@@ -447,9 +466,10 @@ fun NyxLoadingIndicator(
     text: String = "SYNCHRONIZING NEURAL STREAM...",
     modifier: Modifier = Modifier
 ) {
+    val glass = LocalGlassColors.current
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.3f,
+        initialValue = 0.35f,
         targetValue = 1.0f,
         animationSpec = infiniteRepeatable(
             animation = tween(800, easing = LinearEasing),
@@ -466,7 +486,7 @@ fun NyxLoadingIndicator(
         verticalArrangement = Arrangement.Center
     ) {
         CircularProgressIndicator(
-            color = ColorNeonCyan,
+            color = glass.primaryAccent,
             modifier = Modifier.size(44.dp),
             strokeWidth = 3.dp
         )
@@ -475,7 +495,7 @@ fun NyxLoadingIndicator(
             text = text,
             style = MaterialTheme.typography.labelMedium.copy(
                 fontFamily = ShareTechMonoFontFamily,
-                color = ColorTextSecondary.copy(alpha = alpha)
+                color = glass.textSecondary.copy(alpha = alpha)
             ),
             textAlign = TextAlign.Center
         )
@@ -490,6 +510,8 @@ fun NyxEmptyState(
     onActionClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val glass = LocalGlassColors.current
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -501,15 +523,15 @@ fun NyxEmptyState(
             modifier = Modifier
                 .size(64.dp)
                 .clip(CircleShape)
-                .background(ColorDeepPurpleElevated)
-                .border(BorderStroke(1.dp, ColorDeepPurpleBorder), CircleShape),
+                .background(glass.elevatedSurface)
+                .border(BorderStroke(1.dp, glass.border), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "ø",
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontFamily = OrbitronFontFamily,
-                    color = ColorNeonCyanDim
+                    color = glass.primaryAccent
                 )
             )
         }
@@ -519,7 +541,7 @@ fun NyxEmptyState(
             style = MaterialTheme.typography.titleMedium.copy(
                 fontFamily = OrbitronFontFamily,
                 fontWeight = FontWeight.Bold,
-                color = ColorTextPrimary
+                color = glass.textPrimary
             ),
             textAlign = TextAlign.Center
         )
@@ -528,7 +550,7 @@ fun NyxEmptyState(
             text = message,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontFamily = ShareTechMonoFontFamily,
-                color = ColorTextSecondary
+                color = glass.textSecondary
             ),
             textAlign = TextAlign.Center
         )

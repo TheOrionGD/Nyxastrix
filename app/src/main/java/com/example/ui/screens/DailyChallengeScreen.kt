@@ -33,6 +33,7 @@ fun DailyChallengeScreen(
     val isCompleted = dailyRecord?.isCompleted == true
     val bestScore = dailyRecord?.bestScore ?: 0
     val scrollState = rememberScrollState()
+    val glass = LocalGlassColors.current
 
     Column(
         modifier = Modifier
@@ -60,8 +61,8 @@ fun DailyChallengeScreen(
                     NyxHeaderTag(tag = challenge.dateString)
                     NyxBadge(
                         text = "STREAK: $streakDays DAYS",
-                        color = NyxWarning,
-                        textColor = NyxWarning
+                        color = glass.secondaryAccent,
+                        textColor = glass.secondaryAccent
                     )
                 }
 
@@ -72,7 +73,7 @@ fun DailyChallengeScreen(
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Black,
-                        color = ColorTextPrimary
+                        color = glass.textPrimary
                     )
                 )
 
@@ -80,7 +81,7 @@ fun DailyChallengeScreen(
                     text = "SECTOR ANOMALY TRACE // 24-HOUR ROTATION",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = ShareTechMonoFontFamily,
-                        color = ColorNeonCyanBright
+                        color = glass.secondaryAccent
                     )
                 )
 
@@ -92,13 +93,13 @@ fun DailyChallengeScreen(
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = ColorNeonAcidGreen
+                            color = glass.primaryAccent
                         )
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = challenge.briefing,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                     )
                 }
 
@@ -111,8 +112,8 @@ fun DailyChallengeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(text = "CHALLENGE TYPE", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                            Text(text = challenge.puzzleType.displayName.uppercase(), style = MaterialTheme.typography.titleSmall.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonCyanBright))
+                            Text(text = "CHALLENGE TYPE", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textMuted))
+                            Text(text = challenge.puzzleType.displayName.uppercase(), style = MaterialTheme.typography.titleSmall.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.secondaryAccent))
                         }
                         ThreatBadge(threatLevel = challenge.difficulty)
                     }
@@ -125,19 +126,19 @@ fun DailyChallengeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp)) {
-                            Text(text = "TIME LIMIT", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                            Text(text = "${challenge.timeLimitSeconds}s", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorWarningOrange), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(text = "TIME LIMIT", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textMuted))
+                            Text(text = "${challenge.timeLimitSeconds}s", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.primaryAccent), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Column(horizontalAlignment = Alignment.End, modifier = Modifier.weight(1.5f, fill = false)) {
-                            Text(text = "REWARDS", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                            Text(text = "+${challenge.xpReward} XP / +${challenge.creditsReward} CR", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(text = "REWARDS", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textMuted))
+                            Text(text = "+${challenge.xpReward} XP / +${challenge.creditsReward} CR", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.secondaryAccent), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
 
                 if (isCompleted) {
                     Spacer(modifier = Modifier.height(14.dp))
-                    NyxCard(borderColor = ColorNeonAcidGreen) {
+                    NyxCard(borderColor = glass.primaryAccent.copy(alpha = 0.6f)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -145,11 +146,11 @@ fun DailyChallengeScreen(
                         ) {
                             Text(
                                 text = "DAILY OPERATION COMPLETED",
-                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = ShareTechMonoFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen)
+                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = ShareTechMonoFontFamily, fontWeight = FontWeight.Bold, color = glass.primaryAccent)
                             )
                             Text(
                                 text = "BEST: $bestScore",
-                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen)
+                                style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.primaryAccent)
                             )
                         }
                     }

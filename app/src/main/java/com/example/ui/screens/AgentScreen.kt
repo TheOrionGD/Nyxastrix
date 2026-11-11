@@ -33,6 +33,7 @@ fun AgentScreen(
 ) {
     val scrollState = rememberScrollState()
     val equippedItems = inventory.filter { it.isEquipped }
+    val glass = LocalGlassColors.current
 
     Column(
         modifier = Modifier
@@ -51,14 +52,14 @@ fun AgentScreen(
                 .verticalScroll(scrollState)
         ) {
             // AGENT DOSSIER CARD
-            NyxElevatedCard(borderColor = NyxPrimary.copy(alpha = 0.5f)) {
+            NyxElevatedCard(borderColor = glass.borderHighlight.copy(alpha = 0.5f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
                             .size(64.dp)
                             .clip(CircleShape)
-                            .background(NyxElevatedSurface)
-                            .border(2.dp, NyxPrimaryBright, CircleShape),
+                            .background(glass.elevatedSurface)
+                            .border(2.dp, glass.primaryAccent, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
@@ -66,7 +67,7 @@ fun AgentScreen(
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorNeonAcidGreen
+                                color = glass.primaryAccent
                             )
                         )
                     }
@@ -79,17 +80,17 @@ fun AgentScreen(
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Black,
-                                color = ColorTextPrimary
+                                color = glass.textPrimary
                             )
                         )
                         Text(
                             text = profile.agentName,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorNeonCyanBright)
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.secondaryAccent)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            NyxBadge(text = "LEVEL ${profile.level}", color = ColorNeonCyan)
-                            NyxBadge(text = "CR ${profile.credits}", color = ColorWarningOrange, textColor = ColorWarningOrange)
+                            NyxBadge(text = "LEVEL ${profile.level}", color = glass.primaryAccent)
+                            NyxBadge(text = "CR ${profile.credits}", color = glass.secondaryAccent, textColor = glass.secondaryAccent)
                         }
                     }
                 }
@@ -102,13 +103,13 @@ fun AgentScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             NyxCard {
-                NyxStatBar(label = "INTELLIGENCE (Score Mult)", value = profile.intelligence, color = ColorPurpleBright)
+                NyxStatBar(label = "INTELLIGENCE (Score Mult)", value = profile.intelligence, color = glass.primaryAccent)
                 Spacer(modifier = Modifier.height(12.dp))
-                NyxStatBar(label = "ANALYSIS (Evidence Rating)", value = profile.analysis, color = ColorNeonAcidGreen)
+                NyxStatBar(label = "ANALYSIS (Evidence Rating)", value = profile.analysis, color = glass.secondaryAccent)
                 Spacer(modifier = Modifier.height(12.dp))
-                NyxStatBar(label = "SPEED (Time Bonus)", value = profile.speed, color = ColorWarningOrange)
+                NyxStatBar(label = "SPEED (Time Bonus)", value = profile.speed, color = glass.mutedAccent)
                 Spacer(modifier = Modifier.height(12.dp))
-                NyxStatBar(label = "DEFENSE (Penalty Dampening)", value = profile.defense, color = ColorNeonCyan)
+                NyxStatBar(label = "DEFENSE (Penalty Dampening)", value = profile.defense, color = glass.borderHighlight)
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -121,13 +122,13 @@ fun AgentScreen(
                 NyxCard {
                     Text(
                         text = "No hardware currently equipped. Visit the Inventory to equip cyberdecks or neural chips.",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                     )
                 }
             } else {
                 equippedItems.forEach { item ->
                     NyxElevatedCard(
-                        borderColor = ColorDeepPurpleHighlight,
+                        borderColor = glass.border,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
@@ -143,12 +144,12 @@ fun AgentScreen(
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontFamily = OrbitronFontFamily,
                                         fontWeight = FontWeight.Bold,
-                                        color = ColorTextPrimary
+                                        color = glass.textPrimary
                                     )
                                 )
                                 Text(
                                     text = item.effectDescription,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorNeonAcidGreen)
+                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.secondaryAccent)
                                 )
                             }
                             RarityBadge(rarity = item.rarity)
@@ -178,19 +179,20 @@ fun AgentScreen(
 
 @Composable
 fun CareerStatRow(label: String, value: String) {
+    val glass = LocalGlassColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary))
+        Text(text = label, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary))
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontFamily = OrbitronFontFamily,
                 fontWeight = FontWeight.Bold,
-                color = ColorNeonAcidGreen
+                color = glass.primaryAccent
             )
         )
     }

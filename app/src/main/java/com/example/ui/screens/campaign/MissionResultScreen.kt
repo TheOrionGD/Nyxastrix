@@ -31,6 +31,7 @@ fun MissionResultScreen(
     onContinue: () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val glass = LocalGlassColors.current
 
     Column(
         modifier = Modifier
@@ -59,7 +60,7 @@ fun MissionResultScreen(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 2.sp,
-                        color = if (scoreResult.isPerfect) ColorNeonAcidGreen else ColorNeonCyanBright
+                        color = if (scoreResult.isPerfect) glass.primaryAccent else glass.secondaryAccent
                     ),
                     textAlign = TextAlign.Center
                 )
@@ -69,7 +70,7 @@ fun MissionResultScreen(
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontFamily = ShareTechMonoFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = ColorNeonCyanDim
+                        color = glass.secondaryAccent
                     )
                 )
 
@@ -86,7 +87,7 @@ fun MissionResultScreen(
                             text = "★",
                             style = MaterialTheme.typography.displayLarge.copy(
                                 fontSize = 42.sp,
-                                color = if (isStarEarned) ColorWarningOrange else ColorDeepPurpleContainer
+                                color = if (isStarEarned) glass.primaryAccent else glass.border
                             )
                         )
                     }
@@ -96,7 +97,7 @@ fun MissionResultScreen(
 
                 // HERO FINAL SCORE CARD
                 NyxElevatedCard(
-                    borderColor = ColorNeonAcidGreen.copy(alpha = 0.5f),
+                    borderColor = glass.borderHighlight.copy(alpha = 0.5f),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -107,7 +108,7 @@ fun MissionResultScreen(
                             text = "FINAL SCORE",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = ShareTechMonoFontFamily,
-                                color = ColorTextMuted
+                                color = glass.textMuted
                             )
                         )
                         Text(
@@ -115,26 +116,26 @@ fun MissionResultScreen(
                             style = MaterialTheme.typography.displayLarge.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Black,
-                                color = ColorNeonAcidGreen
+                                color = glass.primaryAccent
                             )
                         )
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
-                    HorizontalDivider(color = ColorDeepPurpleBorder)
+                    HorizontalDivider(color = glass.border)
                     Spacer(modifier = Modifier.height(14.dp))
 
                     // SCORE BREAKDOWN
-                    ScoreRow(label = "Base Score", value = "+${scoreResult.baseScore}", color = ColorTextPrimary)
-                    ScoreRow(label = "Accuracy Bonus", value = "+${scoreResult.accuracyBonus}", color = ColorNeonCyanBright)
-                    ScoreRow(label = "Time Bonus", value = "+${scoreResult.timeBonus}", color = ColorNeonAcidGreen)
-                    ScoreRow(label = "Evidence Bonus", value = "+${scoreResult.evidenceBonus}", color = ColorPurpleBright)
-                    ScoreRow(label = "Optional Bonus", value = "+${scoreResult.optionalBonus}", color = ColorWarningOrange)
+                    ScoreRow(label = "Base Score", value = "+${scoreResult.baseScore}", color = glass.textPrimary)
+                    ScoreRow(label = "Accuracy Bonus", value = "+${scoreResult.accuracyBonus}", color = glass.secondaryAccent)
+                    ScoreRow(label = "Time Bonus", value = "+${scoreResult.timeBonus}", color = glass.primaryAccent)
+                    ScoreRow(label = "Evidence Bonus", value = "+${scoreResult.evidenceBonus}", color = glass.secondaryAccent)
+                    ScoreRow(label = "Optional Bonus", value = "+${scoreResult.optionalBonus}", color = glass.primaryAccent)
                     if (scoreResult.mistakePenalty > 0) {
-                        ScoreRow(label = "Mistake Deduction", value = "-${scoreResult.mistakePenalty}", color = ColorCyberDanger)
+                        ScoreRow(label = "Mistake Deduction", value = "-${scoreResult.mistakePenalty}", color = glass.mutedAccent)
                     }
                     if (scoreResult.hintPenalty > 0) {
-                        ScoreRow(label = "Hint Deduction", value = "-${scoreResult.hintPenalty}", color = ColorCyberDanger)
+                        ScoreRow(label = "Hint Deduction", value = "-${scoreResult.hintPenalty}", color = glass.mutedAccent)
                     }
                 }
 
@@ -147,27 +148,27 @@ fun MissionResultScreen(
                         horizontalArrangement = Arrangement.SpaceAround
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "XP AWARDED", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                            Text(text = "+$xpEarned XP", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen))
+                            Text(text = "XP AWARDED", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textMuted))
+                            Text(text = "+$xpEarned XP", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.primaryAccent))
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "CREDITS EARNED", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                            Text(text = "+$creditsEarned CR", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorWarningOrange))
+                            Text(text = "CREDITS EARNED", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textMuted))
+                            Text(text = "+$creditsEarned CR", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.secondaryAccent))
                         }
                     }
                 }
 
                 if (decisionOption != null) {
                     Spacer(modifier = Modifier.height(14.dp))
-                    NyxCard(borderColor = ColorNeonCyan.copy(alpha = 0.3f), modifier = Modifier.fillMaxWidth()) {
+                    NyxCard(borderColor = glass.borderHighlight.copy(alpha = 0.3f), modifier = Modifier.fillMaxWidth()) {
                         Text(
                             text = "DECISION RECORDED: ${decisionOption.title.uppercase()}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonCyanBright)
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.secondaryAccent)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = decisionOption.consequenceSummary,
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                         )
                     }
                 }
@@ -188,13 +189,14 @@ fun MissionResultScreen(
 
 @Composable
 fun ScoreRow(label: String, value: String, color: androidx.compose.ui.graphics.Color) {
+    val glass = LocalGlassColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary))
+        Text(text = label, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary))
         Text(text = value, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = color))
     }
 }

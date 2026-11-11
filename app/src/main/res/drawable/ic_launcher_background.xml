@@ -4,22 +4,22 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Solid dark cyberpunk background #08080A -->
+    <!-- Solid Charcoal Background #242424 -->
     <path
-        android:fillColor="#08080A"
+        android:fillColor="#242424"
         android:pathData="M0,0h108v108h-108z" />
 
-    <!-- Subtle cyber grid lines in #17171D -->
+    <!-- Dark Maroon Grid Lines #3B0A16 -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#17171D"
-        android:strokeWidth="0.8"
+        android:strokeColor="#3B0A16"
+        android:strokeWidth="0.9"
         android:pathData="M18,0L18,108 M36,0L36,108 M54,0L54,108 M72,0L72,108 M90,0L90,108 M0,18L108,18 M0,36L108,36 M0,54L108,54 M0,72L108,72 M0,90L108,90" />
 
-    <!-- Tactical corner accents in #222229 -->
+    <!-- Tactical Corner Accents in Dark Maroon Highlight #5A1224 -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#222229"
+        android:strokeColor="#5A1224"
         android:strokeWidth="1.5"
         android:pathData="M24,30L24,24L30,24 M84,30L84,24L78,24 M24,78L24,84L30,84 M84,78L84,84L78,84" />
 </vector>

@@ -4,133 +4,210 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * ============================================================================
- * STRICT TRI-COLOR SYSTEM: CHARCOAL / RED / DARK MAROON
+ * CHARCOAL CRIMSON DESIGN SYSTEM — FOUNDATIONAL DESIGN TOKENS
  *
- * Core Color System:
- * - Background — Charcoal:             #242424
- * - Text — Red:                        #FF3B45
- * - Borders & Particle effect — Maroon: #3B0A16
+ * Strict Tri-Color Foundation:
+ * - Charcoal (#242424)
+ * - Crimson Red (#FF3B45 in Dark / #D92335 in Light)
+ * - Dark Maroon (#3B0A16 in Dark / #E8C9CE in Light)
  *
- * Hierarchy & Readability Red Tints:
- * - Primary Text:                      #FF3B45
- * - Secondary / Subtitles:             #FF6B74
- * - Muted Metadata:                    #D43A44
- * - Disabled:                          #7A2027
+ * Supports two complete, highly polished themes:
+ * 1. DARK THEME  — CHARCOAL CRIMSON
+ * 2. LIGHT THEME — PORCELAIN CRIMSON
  * ============================================================================
  */
 
-// --- Canonical Dark Mode Design Tokens ---
+// ============================================================================
+// 1. CANONICAL DARK MODE DESIGN TOKENS (CHARCOAL CRIMSON)
+// ============================================================================
 val GlassPrimaryBackgroundDark = Color(0xFF242424)       // Charcoal (#242424)
 val GlassSecondaryBackgroundDark = Color(0xFF1E1E1E)     // Deep charcoal (#1E1E1E)
 val GlassCharcoalSurfaceDark = Color(0xFF242424)         // Charcoal surface (#242424)
 val GlassCharcoalElevatedDark = Color(0xFF2C2C2C)        // Elevated charcoal panel (#2C2C2C)
+val GlassInputBackgroundDark = Color(0xFF1E1E1E)         // Input background (#1E1E1E)
+val GlassDividerDark = Color(0xFF3B0A16)                 // Dark maroon divider (#3B0A16)
 
-// --- Canonical Light Mode Design Tokens (Preserving Charcoal/Red/Maroon Identity) ---
-val GlassPrimaryBackgroundLight = Color(0xFF2A2A2A)      // Adjusted charcoal background
-val GlassSecondaryBackgroundLight = Color(0xFF222222)    // Secondary charcoal
-val GlassCharcoalSurfaceLight = Color(0xFF303030)        // Softened charcoal surface
-val GlassCharcoalElevatedLight = Color(0xFF383838)       // Elevated charcoal
+val GlassPrimaryAccentDark = Color(0xFFFF3B45)           // Primary accent (#FF3B45)
+val GlassSecondaryAccentDark = Color(0xFFFF6B74)         // Secondary accent (#FF6B74)
+val GlassMutedAccentDark = Color(0xFFD43A44)             // Muted accent (#D43A44)
+val GlassDisabledAccentDark = Color(0xFF7A2027)          // Disabled accent (#7A2027)
+val GlassBorderDark = Color(0xFF3B0A16)                  // Border (#3B0A16)
 
-// --- Signature Accents (Strict Red & Dark Maroon) ---
-val GlassDeepMaroon = Color(0xFF3B0A16)                  // Dark Maroon (#3B0A16)
-val GlassDeepMaroonBright = Color(0xFF5A1224)            // Lifted dark maroon highlight
-val GlassPrimaryRed = Color(0xFFFF3B45)                  // Primary red (#FF3B45)
-val GlassSecondaryRed = Color(0xFFFF6B74)                // High-contrast readable red (#FF6B74)
-val GlassRedGlow = Color(0x33FF3B45)                     // Restrained red ambient glow
-val GlassMaroonGlow = Color(0x403B0A16)                  // Deep maroon ambient shadow
+val GlassPrimaryTextDark = Color(0xFFFF3B45)             // Primary text (#FF3B45)
+val GlassSecondaryTextDark = Color(0xFFFF6B74)           // Secondary text (#FF6B74)
+val GlassMutedTextDark = Color(0xFFD43A44)               // Muted text (#D43A44)
+val GlassDisabledTextDark = Color(0xFF7A2027)            // Disabled text (#7A2027)
+val GlassButtonTextDark = Color(0xFF242424)              // Button text on red (#242424)
 
-// --- Frosted Glass Surface Overlays ---
-val GlassSurfaceDark = Color(0xD9242424)                 // Translucent charcoal surface (85% alpha)
-val GlassSurfaceDarkSubtle = Color(0xAA242424)           // Secondary dark translucent charcoal
-val GlassSurfaceLight = Color(0xD92A2A2A)                // Translucent adjusted charcoal
-val GlassSurfaceLightSubtle = Color(0xAA2A2A2A)
+val GlassParticleDark = Color(0xFFFFFFFF)                // Particle color (#FFFFFF)
+val GlassSecondaryParticleDark = Color(0xFFF5F5F5)       // Secondary particle (#F5F5F5)
 
-// --- Glass Borders & Edge Highlights (Dark Maroon #3B0A16) ---
-val GlassBorderDark = Color(0xFF3B0A16)                  // Dark maroon glass border (#3B0A16)
-val GlassBorderMaroon = Color(0xFF3B0A16)                // Dark maroon border (#3B0A16)
-val GlassBorderLight = Color(0xFF3B0A16)                 // Dark maroon border (#3B0A16)
-val GlassBorderRedHighlight = Color(0x99FF3B45)          // Active red border highlight
-val GlassSpecularHighlight = Color(0x403B0A16)           // Maroon specular edge line
-
-// --- Typography Tokens (Strict Red Hierarchy on Charcoal) ---
-val GlassTextPrimaryDark = Color(0xFFFF3B45)             // Primary red text (#FF3B45)
-val GlassTextSecondaryDark = Color(0xFFFF6B74)           // High-contrast readable red (#FF6B74)
-val GlassTextMutedDark = Color(0xFFD43A44)               // Muted red metadata (#D43A44)
-val GlassTextDisabledDark = Color(0xFF7A2027)            // Disabled red text (#7A2027)
-
-val GlassTextPrimaryLight = Color(0xFFFF3B45)            // Red text in light mode (#FF3B45)
-val GlassTextSecondaryLight = Color(0xFFFF6B74)          // Red secondary text in light mode (#FF6B74)
-val GlassTextMutedLight = Color(0xFFD43A44)              // Muted red metadata
-val GlassTextDisabledLight = Color(0xFF7A2027)           // Disabled red text
+// Glass tokens (Dark)
+val GlassPrimaryGlassDark = Color(0xD9242424)            // Primary glass (#D9242424)
+val GlassSubtleGlassDark = Color(0xAA242424)             // Subtle glass (#AA242424)
+val GlassGlassBorderDark = Color(0xFF3B0A16)             // Glass border (#FF3B0A16)
+val GlassActiveGlassBorderDark = Color(0x99FF3B45)       // Active glass border (#99FF3B45)
+val GlassSpecularHighlightDark = Color(0x403B0A16)       // Specular highlight (#403B0A16)
+val GlassRedAmbientGlowDark = Color(0x33FF3B45)          // Red ambient glow (#33FF3B45)
 
 // ============================================================================
-// SYSTEM BRIDGES & COMPATIBILITY ALIASES
-// Ensures all existing screens, viewmodels, and tests continue to work flawlessly.
+// 2. CANONICAL LIGHT MODE DESIGN TOKENS (PORCELAIN CRIMSON)
 // ============================================================================
+val GlassPrimaryBackgroundLight = Color(0xFFFAF8F8)      // Porcelain background (#FAF8F8)
+val GlassSecondaryBackgroundLight = Color(0xFFF2EEEE)    // Secondary background (#F2EEEE)
+val GlassCharcoalSurfaceLight = Color(0xFFFFFFFF)        // Primary surface (#FFFFFF)
+val GlassCharcoalElevatedLight = Color(0xFFFFFFFF)       // Elevated surface (#FFFFFF)
+val GlassInputBackgroundLight = Color(0xFFF5F0F0)        // Input background (#F5F0F0)
+val GlassDividerLight = Color(0xFFEADDE0)                // Divider (#EADDE0)
+
+val GlassPrimaryAccentLight = Color(0xFFD92335)          // Primary accent (#D92335)
+val GlassSecondaryAccentLight = Color(0xFFE74756)        // Secondary accent (#E74756)
+val GlassMutedAccentLight = Color(0xFFB84A56)            // Muted accent (#B84A56)
+val GlassDisabledAccentLight = Color(0xFFC99BA0)         // Disabled accent (#C99BA0)
+val GlassBorderLight = Color(0xFFE8C9CE)                 // Border (#E8C9CE)
+
+val GlassPrimaryTextLight = Color(0xFF8F1425)            // Primary text (#8F1425)
+val GlassSecondaryTextLight = Color(0xFF6F4248)          // Secondary text (#6F4248)
+val GlassMutedTextLight = Color(0xFF927A7D)              // Muted text (#927A7D)
+val GlassDisabledTextLight = Color(0xFFBBAEB0)           // Disabled text (#BBAEB0)
+val GlassButtonTextLight = Color(0xFFFFFFFF)             // Button text (#FFFFFF)
+
+val GlassParticleLight = Color(0xFFB91D35)               // Particle color (#B91D35)
+val GlassSecondaryParticleLight = Color(0xFFD9A0A7)      // Secondary particle (#D9A0A7)
+
+// Glass tokens (Light)
+val GlassPrimaryGlassLight = Color(0xC7FFFFFF)           // rgba(255,255,255,0.78)
+val GlassSubtleGlassLight = Color(0x8CFFFFFF)            // rgba(255,255,255,0.55)
+val GlassGlassBorderLight = Color(0x1F3B0A16)            // rgba(59,10,22,0.12)
+val GlassActiveGlassBorderLight = Color(0x8CD92335)      // rgba(217,35,53,0.55)
+val GlassSpecularHighlightLight = Color(0xD9FFFFFF)      // rgba(255,255,255,0.85)
+val GlassRedAmbientGlowLight = Color(0x14D92335)         // rgba(217,35,53,0.08)
+
+// ============================================================================
+// 3. STATIC TOKENS & ALIASES (FULL COMPATIBILITY ACROSS COMPOSABLE & NON-COMPOSABLE USAGE)
+// ============================================================================
+val GlassDeepMaroon = GlassBorderDark
+val GlassDeepMaroonBright = Color(0xFF5A1224)
+val GlassPrimaryRed = GlassPrimaryAccentDark
+val GlassSecondaryRed = GlassSecondaryAccentDark
+val GlassRedGlow = GlassRedAmbientGlowDark
+val GlassMaroonGlow = GlassSpecularHighlightDark
+val GlassSpecularHighlight = GlassSpecularHighlightDark
+val GlassBorderMaroon = GlassBorderDark
+val GlassBorderRedHighlight = GlassActiveGlassBorderDark
+val GlassSurfaceDark = GlassPrimaryGlassDark
+val GlassSurfaceDarkSubtle = GlassSubtleGlassDark
+val GlassSurfaceLight = GlassPrimaryGlassLight
+val GlassSurfaceLightSubtle = GlassSubtleGlassLight
+
+val GlassTextPrimaryDark = GlassPrimaryTextDark
+val GlassTextSecondaryDark = GlassSecondaryTextDark
+val GlassTextMutedDark = GlassMutedTextDark
+val GlassTextDisabledDark = GlassDisabledTextDark
+val GlassTextPrimaryLight = GlassPrimaryTextLight
+val GlassTextSecondaryLight = GlassSecondaryTextLight
+val GlassTextMutedLight = GlassMutedTextLight
+val GlassTextDisabledLight = GlassDisabledTextLight
+
 val ColorCharcoal = GlassPrimaryBackgroundDark
 val ColorCharcoalSurface = GlassCharcoalSurfaceDark
 val ColorCharcoalElevated = GlassCharcoalElevatedDark
 val ColorCharcoalContainer = GlassSecondaryBackgroundDark
 
-val ColorDarkMaroon = GlassDeepMaroon
-val ColorDarkMaroonSubtle = GlassDeepMaroon
+val ColorDarkMaroon = GlassBorderDark
+val ColorDarkMaroonSubtle = GlassBorderDark
 val ColorDarkMaroonHighlight = GlassDeepMaroonBright
-val ColorDarkMaroonGlow = GlassMaroonGlow
+val ColorDarkMaroonGlow = GlassSpecularHighlightDark
 
-val ColorRedTextPrimary = GlassPrimaryRed
-val ColorRedTextSecondary = GlassSecondaryRed
-val ColorRedTextMuted = GlassTextSecondaryDark
-val ColorRedTextDisabled = GlassTextDisabledDark
+val ColorRedTextPrimary = GlassPrimaryAccentDark
+val ColorRedTextSecondary = GlassSecondaryAccentDark
+val ColorRedTextMuted = GlassMutedAccentDark
+val ColorRedTextDisabled = GlassDisabledAccentDark
 
-val ColorNeonRed = GlassPrimaryRed
-val ColorNeonRedBright = GlassSecondaryRed
-val ColorNeonRedDim = GlassDeepMaroonBright
-val ColorNeonRedContainer = GlassDeepMaroon
-val ColorNeonRedGlow = GlassRedGlow
+val ColorNeonRed = GlassPrimaryAccentDark
+val ColorNeonRedBright = GlassSecondaryAccentDark
+val ColorNeonRedDim = GlassMutedAccentDark
+val ColorNeonRedContainer = GlassBorderDark
+val ColorNeonRedGlow = GlassRedAmbientGlowDark
 
-val ColorCrimsonRed = GlassPrimaryRed
-val ColorCrimsonRedBright = GlassSecondaryRed
-val ColorCrimsonRedDim = GlassDeepMaroon
-val ColorCrimsonRedContainer = GlassDeepMaroon
-val ColorCrimsonRedGlow = GlassRedGlow
+val ColorCrimsonRed = GlassPrimaryAccentDark
+val ColorCrimsonRedBright = GlassSecondaryAccentDark
+val ColorCrimsonRedDim = GlassMutedAccentDark
+val ColorCrimsonRedContainer = GlassBorderDark
+val ColorCrimsonRedGlow = GlassRedAmbientGlowDark
 
 val ColorVoidBlack = GlassPrimaryBackgroundDark
 val ColorDarkSlate = GlassCharcoalSurfaceDark
 val ColorDarkSlateElevated = GlassCharcoalElevatedDark
 val ColorDarkSlateContainer = GlassSecondaryBackgroundDark
 val ColorDarkSlateBorder = GlassBorderDark
-val ColorDarkSlateBorderHighlight = GlassBorderRedHighlight
+val ColorDarkSlateBorderHighlight = GlassActiveGlassBorderDark
 
-val ColorNeonGreen = GlassPrimaryRed
-val ColorNeonGreenBright = GlassSecondaryRed
-val ColorNeonGreenDim = GlassDeepMaroonBright
-val ColorNeonGreenContainer = GlassDeepMaroon
-val ColorNeonGreenGlow = GlassRedGlow
+val ColorNeonCyan = GlassPrimaryAccentDark
+val ColorNeonCyanBright = GlassSecondaryAccentDark
+val ColorNeonCyanDim = GlassMutedAccentDark
+val ColorNeonCyanDark = GlassCharcoalSurfaceDark
+val ColorNeonCyanGlow = GlassRedAmbientGlowDark
 
-val ColorCyberTeal = GlassDeepMaroonBright
-val ColorCyberTealBright = GlassSecondaryRed
-val ColorCyberTealDim = GlassDeepMaroon
-val ColorCyberTealContainer = GlassDeepMaroon
-val ColorCyberTealGlow = GlassMaroonGlow
+val ColorNeonGreen = GlassPrimaryAccentDark
+val ColorNeonGreenBright = GlassSecondaryAccentDark
+val ColorNeonGreenDim = GlassMutedAccentDark
+val ColorNeonGreenContainer = GlassBorderDark
+val ColorNeonGreenGlow = GlassRedAmbientGlowDark
+val ColorNeonAcidGreen = GlassSecondaryAccentDark
 
-val ColorCoolGray = GlassTextSecondaryDark
-val ColorCoolGrayLight = GlassTextSecondaryDark
-val ColorCoolGrayMuted = GlassTextMutedDark
-val ColorCoolGrayDisabled = GlassTextDisabledDark
+val ColorCyberTeal = GlassMutedAccentDark
+val ColorCyberTealBright = GlassSecondaryAccentDark
+val ColorCyberTealDim = GlassBorderDark
+val ColorCyberTealContainer = GlassBorderDark
+val ColorCyberTealGlow = GlassRedAmbientGlowDark
 
-val ColorOffWhite = GlassTextPrimaryDark
+val ColorDeepPurpleDarkest = GlassSecondaryBackgroundDark
+val ColorDeepPurpleVoid = GlassCharcoalSurfaceDark
+val ColorDeepPurpleSurface = GlassCharcoalSurfaceDark
+val ColorDeepPurpleElevated = GlassCharcoalElevatedDark
+val ColorDeepPurpleContainer = GlassSecondaryBackgroundDark
+val ColorDeepPurpleBorder = GlassBorderDark
+val ColorDeepPurpleHighlight = GlassActiveGlassBorderDark
 
-val ColorAshGrey = GlassTextPrimaryDark
-val ColorAshGreyLight = GlassTextPrimaryDark
-val ColorAshGreyDark = GlassTextSecondaryDark
+val ColorPurplePrimary = GlassPrimaryAccentDark
+val ColorPurpleBright = GlassSecondaryAccentDark
+val ColorPurpleDeep = GlassDeepMaroonBright
 
-val ColorMutedTeal = GlassDeepMaroonBright
-val ColorMutedTealBright = GlassSecondaryRed
-val ColorMutedTealDim = GlassDeepMaroon
-val ColorMutedTealGlow = GlassMaroonGlow
+val ColorTextPrimary = GlassPrimaryTextDark
+val ColorTextSecondary = GlassSecondaryTextDark
+val ColorTextMuted = GlassMutedTextDark
+val ColorTextDisabled = GlassDisabledTextDark
+
+val ColorBackground = GlassPrimaryBackgroundDark
+val ColorSurface = GlassCharcoalSurfaceDark
+val ColorElevatedSurface = GlassCharcoalElevatedDark
+val ColorBorder = GlassBorderDark
+val ColorPrimary = GlassPrimaryAccentDark
+val ColorPrimaryBright = GlassSecondaryAccentDark
+val ColorSuccess = GlassPrimaryAccentDark
+val ColorWarning = GlassSecondaryAccentDark
+val ColorWarningOrange = GlassSecondaryAccentDark
+val ColorDanger = GlassPrimaryAccentDark
+val ColorCyberDanger = GlassPrimaryAccentDark
+
+val ColorCoolGray = GlassSecondaryTextDark
+val ColorCoolGrayLight = GlassSecondaryTextDark
+val ColorCoolGrayMuted = GlassMutedTextDark
+val ColorCoolGrayDisabled = GlassDisabledTextDark
+
+val ColorOffWhite = GlassPrimaryTextDark
+val ColorAshGrey = GlassPrimaryTextDark
+val ColorAshGreyLight = GlassPrimaryTextDark
+val ColorAshGreyDark = GlassSecondaryTextDark
+
+val ColorMutedTeal = GlassMutedAccentDark
+val ColorMutedTealBright = GlassSecondaryAccentDark
+val ColorMutedTealDim = GlassBorderDark
+val ColorMutedTealGlow = GlassRedAmbientGlowDark
 
 val ColorDeepTeal = GlassCharcoalElevatedDark
-val ColorDeepTealLight = GlassDeepMaroonBright
+val ColorDeepTealLight = GlassSecondaryAccentDark
 val ColorDeepTealDark = GlassCharcoalSurfaceDark
 
 val ColorDarkSlateGrey = GlassCharcoalSurfaceDark
@@ -138,15 +215,12 @@ val ColorDarkSlateGreyLight = GlassCharcoalElevatedDark
 val ColorDarkSlateGreyDark = GlassPrimaryBackgroundDark
 
 val ColorCharcoalBlue = GlassPrimaryBackgroundDark
-val ColorCharcoalBlueDarkest = GlassPrimaryBackgroundDark
+val ColorCharcoalBlueDarkest = GlassSecondaryBackgroundDark
 val ColorCharcoalBlueVoid = GlassPrimaryBackgroundDark
-val ColorCharcoalBlueElevated = GlassCharcoalSurfaceDark
+val ColorCharcoalBlueElevated = GlassCharcoalElevatedDark
 
-// ============================================================================
-// ITEM RARITY TOKENS
-// ============================================================================
-val RarityCommon = GlassTextSecondaryDark
-val RarityUncommon = GlassDeepMaroonBright
-val RarityRare = GlassSecondaryRed
-val RarityEpic = GlassPrimaryRed
-val RarityLegendary = GlassPrimaryRed
+val RarityCommon = GlassSecondaryTextDark
+val RarityUncommon = GlassMutedAccentDark
+val RarityRare = GlassSecondaryAccentDark
+val RarityEpic = GlassPrimaryAccentDark
+val RarityLegendary = GlassPrimaryAccentDark

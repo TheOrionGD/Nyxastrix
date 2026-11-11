@@ -34,6 +34,7 @@ fun SkillsScreen(
 ) {
     var selectedCategory by remember { mutableStateOf(SkillCategory.ANALYSIS) }
     var skillToUnlock by remember { mutableStateOf<Skill?>(null) }
+    val glass = LocalGlassColors.current
 
     val filteredSkills = skills.filter { it.category == selectedCategory }
 
@@ -60,10 +61,10 @@ fun SkillsScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isSelected) NyxPrimary else NyxElevatedSurface)
+                        .background(if (isSelected) glass.primaryAccent else glass.surface)
                         .border(
                             1.dp,
-                            if (isSelected) NyxPrimaryBright else NyxBorder,
+                            if (isSelected) glass.borderHighlight else glass.border,
                             RoundedCornerShape(8.dp)
                         )
                         .clickable { selectedCategory = cat }
@@ -74,7 +75,7 @@ fun SkillsScreen(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) ColorDeepPurpleDarkest else ColorTextSecondary
+                            color = if (isSelected) glass.buttonText else glass.textSecondary
                         )
                     )
                 }
@@ -107,22 +108,22 @@ fun SkillsScreen(
         skillToUnlock?.let { skill ->
             AlertDialog(
                 onDismissRequest = { skillToUnlock = null },
-                containerColor = ColorDeepPurpleVoid,
-                titleContentColor = ColorTextPrimary,
-                textContentColor = ColorTextSecondary,
-                title = { Text("UNLOCK ${skill.name.uppercase()}", fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonCyanBright) },
+                containerColor = glass.surface,
+                titleContentColor = glass.primaryAccent,
+                textContentColor = glass.textSecondary,
+                title = { Text("UNLOCK ${skill.name.uppercase()}", fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.primaryAccent) },
                 text = {
                     Column {
-                        Text(skill.description, fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                        Text(skill.description, fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Effect: ${skill.effectDescription}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen)
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, fontWeight = FontWeight.Bold, color = glass.secondaryAccent)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Cost: ${skill.costCredits} Credits (Current: $playerCredits)",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorWarningOrange)
+                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.primaryAccent)
                         )
                     }
                 },
@@ -155,10 +156,11 @@ fun SkillCard(
     hasPrereq: Boolean,
     onUnlockClick: () -> Unit
 ) {
+    val glass = LocalGlassColors.current
     val borderColor = when {
-        skill.isUnlocked -> NyxSuccess
-        canUnlock -> NyxPrimaryBright
-        else -> NyxBorder
+        skill.isUnlocked -> glass.primaryAccent.copy(alpha = 0.6f)
+        canUnlock -> glass.borderHighlight
+        else -> glass.border
     }
 
     NyxElevatedCard(borderColor = borderColor) {
@@ -175,7 +177,7 @@ fun SkillCard(
             ) {
                 NyxBadge(
                     text = "TIER ${skill.tier}",
-                    color = if (skill.isUnlocked) NyxSuccess else NyxPrimary
+                    color = if (skill.isUnlocked) glass.primaryAccent else glass.borderHighlight
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
@@ -183,7 +185,7 @@ fun SkillCard(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = ColorTextPrimary
+                        color = glass.textPrimary
                     ),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -191,14 +193,14 @@ fun SkillCard(
             }
 
             if (skill.isUnlocked) {
-                NyxBadge(text = "ACTIVE", color = ColorNeonAcidGreen, textColor = ColorNeonAcidGreen)
+                NyxBadge(text = "ACTIVE", color = glass.primaryAccent, textColor = glass.primaryAccent)
             } else {
                 Text(
                     text = "${skill.costCredits} CR",
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontFamily = ShareTechMonoFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = ColorWarningOrange
+                        color = glass.secondaryAccent
                     )
                 )
             }
@@ -208,7 +210,7 @@ fun SkillCard(
 
         Text(
             text = skill.description,
-            style = MaterialTheme.typography.bodyMedium.copy(color = ColorTextSecondary)
+            style = MaterialTheme.typography.bodyMedium.copy(color = glass.textSecondary)
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -218,7 +220,7 @@ fun SkillCard(
             style = MaterialTheme.typography.labelSmall.copy(
                 fontFamily = ShareTechMonoFontFamily,
                 fontWeight = FontWeight.Bold,
-                color = if (skill.isUnlocked) ColorNeonAcidGreen else ColorNeonCyanBright
+                color = if (skill.isUnlocked) glass.primaryAccent else glass.secondaryAccent
             )
         )
 
@@ -227,7 +229,7 @@ fun SkillCard(
             if (!hasPrereq) {
                 Text(
                     text = "LOCKED: Requires previous tier skill unlocked.",
-                    style = MaterialTheme.typography.labelSmall.copy(color = NyxDanger)
+                    style = MaterialTheme.typography.labelSmall.copy(color = glass.textDisabled)
                 )
             } else {
                 NyxButton(

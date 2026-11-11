@@ -222,7 +222,7 @@ fun SettingsScreen(
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = glass.primaryAccent,
-                            checkedTrackColor = GlassDeepMaroon,
+                            checkedTrackColor = glass.borderMaroon,
                             uncheckedThumbColor = glass.textMuted,
                             uncheckedTrackColor = glass.surface
                         )
@@ -266,7 +266,7 @@ fun SettingsScreen(
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = glass.primaryAccent,
-                            checkedTrackColor = GlassDeepMaroon,
+                            checkedTrackColor = glass.borderMaroon,
                             uncheckedThumbColor = glass.textMuted,
                             uncheckedTrackColor = glass.surface
                         )
@@ -309,7 +309,7 @@ fun SettingsScreen(
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = glass.primaryAccent,
-                            checkedTrackColor = GlassDeepMaroon,
+                            checkedTrackColor = glass.borderMaroon,
                             uncheckedThumbColor = glass.textMuted,
                             uncheckedTrackColor = glass.surface
                         )
@@ -384,7 +384,7 @@ fun SettingsScreen(
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = glass.primaryAccent,
-                            checkedTrackColor = GlassDeepMaroon,
+                            checkedTrackColor = glass.borderMaroon,
                             uncheckedThumbColor = glass.textMuted,
                             uncheckedTrackColor = glass.surface
                         )
@@ -427,7 +427,7 @@ fun SettingsScreen(
                         },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = glass.primaryAccent,
-                            checkedTrackColor = GlassDeepMaroon,
+                            checkedTrackColor = glass.borderMaroon,
                             uncheckedThumbColor = glass.textMuted,
                             uncheckedTrackColor = glass.surface
                         )
@@ -481,7 +481,7 @@ fun SettingsScreen(
                         text = "Encrypted tactical telemetry alert dispatched to phone notification tray.",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = ShareTechMonoFontFamily,
-                            color = GlassSecondaryRed
+                            color = glass.secondaryAccent
                         )
                     )
                 }
@@ -573,7 +573,7 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = ShareTechMonoFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = GlassSecondaryRed
+                        color = glass.secondaryAccent
                     )
                 )
                 Text(
@@ -588,13 +588,13 @@ fun SettingsScreen(
             // ----------------------------------------------------------------
             // 5. PROFILE PURGE (DESTRUCTIVE ACTION)
             // ----------------------------------------------------------------
-            LiquidGlassElevatedCard(borderColor = GlassPrimaryRed.copy(alpha = 0.5f)) {
+            LiquidGlassElevatedCard(borderColor = glass.primaryAccent.copy(alpha = 0.5f)) {
                 Text(
                     text = "PURGE AGENT CREDENTIALS",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = GlassPrimaryRed
+                        color = glass.primaryAccent
                     )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
@@ -672,7 +672,7 @@ fun SettingsScreen(
             AlertDialog(
                 onDismissRequest = { showResetDialog = false },
                 containerColor = glass.surface,
-                titleContentColor = GlassPrimaryRed,
+                titleContentColor = glass.primaryAccent,
                 textContentColor = glass.textPrimary,
                 shape = RoundedCornerShape(16.dp),
                 title = {

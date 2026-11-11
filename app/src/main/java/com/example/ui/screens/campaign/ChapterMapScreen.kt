@@ -36,6 +36,7 @@ fun ChapterMapScreen(
     val chapters = GameContent.CHAPTERS
     val allMissions = GameContent.MISSIONS
     var selectedChapterId by remember { mutableStateOf(chapters.first().id) }
+    val glass = LocalGlassColors.current
 
     val currentChapter = chapters.find { it.id == selectedChapterId } ?: chapters.first()
     val chapterMissions = allMissions.filter { it.chapterId == selectedChapterId }
@@ -62,10 +63,10 @@ fun ChapterMapScreen(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isSelected) NyxPrimary else NyxElevatedSurface)
+                        .background(if (isSelected) glass.primaryAccent else glass.surface)
                         .border(
                             1.dp,
-                            if (isSelected) NyxPrimaryBright else NyxBorder,
+                            if (isSelected) glass.borderHighlight else glass.border,
                             RoundedCornerShape(8.dp)
                         )
                         .clickable { selectedChapterId = chapter.id }
@@ -76,7 +77,7 @@ fun ChapterMapScreen(
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) ColorDeepPurpleDarkest else ColorTextSecondary
+                            color = if (isSelected) glass.buttonText else glass.textSecondary
                         )
                     )
                 }
@@ -95,19 +96,19 @@ fun ChapterMapScreen(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = ColorTextPrimary
+                        color = glass.textPrimary
                     )
                 )
                 if (currentChapter.number > 1) {
-                    NyxBadge(text = "RESTRICTED", color = ColorWarningOrange, textColor = ColorWarningOrange)
+                    NyxBadge(text = "RESTRICTED", color = glass.secondaryAccent, textColor = glass.secondaryAccent)
                 } else {
-                    NyxBadge(text = "UNLOCKED", color = ColorNeonAcidGreen, textColor = ColorNeonAcidGreen)
+                    NyxBadge(text = "UNLOCKED", color = glass.primaryAccent, textColor = glass.primaryAccent)
                 }
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = currentChapter.description,
-                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
             )
         }
 
@@ -146,18 +147,19 @@ fun MissionCard(
     score: Int,
     onClick: () -> Unit
 ) {
+    val glass = LocalGlassColors.current
     val isLocked = status == MissionStatus.LOCKED
     val isCompleted = status == MissionStatus.COMPLETED || status == MissionStatus.PERFECT
 
     val borderColor = when (status) {
-        MissionStatus.PERFECT -> NyxSuccess
-        MissionStatus.COMPLETED -> NyxPrimaryBright
-        MissionStatus.AVAILABLE -> NyxPrimary
-        MissionStatus.IN_PROGRESS -> NyxWarning
-        MissionStatus.LOCKED -> NyxBorder
+        MissionStatus.PERFECT -> glass.primaryAccent
+        MissionStatus.COMPLETED -> glass.secondaryAccent
+        MissionStatus.AVAILABLE -> glass.primaryAccent
+        MissionStatus.IN_PROGRESS -> glass.secondaryAccent
+        MissionStatus.LOCKED -> glass.border
     }
 
-    val bgColor = if (isLocked) NyxSurface.copy(alpha = 0.5f) else NyxElevatedSurface
+    val bgColor = if (isLocked) glass.surface.copy(alpha = 0.5f) else glass.elevatedSurface
 
     Card(
         modifier = Modifier
@@ -180,21 +182,21 @@ fun MissionCard(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = ShareTechMonoFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = if (isLocked) ColorTextMuted else ColorNeonCyanBright
+                            color = if (isLocked) glass.textMuted else glass.secondaryAccent
                         )
                     )
                     if (mission.isBoss) {
                         Spacer(modifier = Modifier.width(8.dp))
-                        NyxBadge(text = "BOSS GATEWAY", color = ColorCyberDanger, textColor = ColorCyberDanger)
+                        NyxBadge(text = "BOSS GATEWAY", color = glass.primaryAccent, textColor = glass.primaryAccent)
                     }
                 }
 
                 when (status) {
-                    MissionStatus.PERFECT -> NyxBadge(text = "PERFECT ★★★", color = ColorNeonAcidGreen, textColor = ColorNeonAcidGreen)
-                    MissionStatus.COMPLETED -> NyxBadge(text = "CLEARED ★".repeat(stars), color = ColorNeonCyanBright, textColor = ColorNeonCyanBright)
-                    MissionStatus.AVAILABLE -> NyxBadge(text = "AVAILABLE", color = ColorNeonAcidGreen, textColor = ColorNeonAcidGreen)
-                    MissionStatus.IN_PROGRESS -> NyxBadge(text = "ACTIVE", color = ColorWarningOrange, textColor = ColorWarningOrange)
-                    MissionStatus.LOCKED -> NyxBadge(text = "LOCKED", color = ColorTextMuted, textColor = ColorTextMuted)
+                    MissionStatus.PERFECT -> NyxBadge(text = "PERFECT ★★★", color = glass.primaryAccent, textColor = glass.primaryAccent)
+                    MissionStatus.COMPLETED -> NyxBadge(text = "CLEARED ★".repeat(stars), color = glass.secondaryAccent, textColor = glass.secondaryAccent)
+                    MissionStatus.AVAILABLE -> NyxBadge(text = "AVAILABLE", color = glass.primaryAccent, textColor = glass.primaryAccent)
+                    MissionStatus.IN_PROGRESS -> NyxBadge(text = "ACTIVE", color = glass.secondaryAccent, textColor = glass.secondaryAccent)
+                    MissionStatus.LOCKED -> NyxBadge(text = "LOCKED", color = glass.textMuted, textColor = glass.textMuted)
                 }
             }
 
@@ -205,7 +207,7 @@ fun MissionCard(
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Bold,
-                    color = if (isLocked) ColorTextMuted else ColorTextPrimary
+                    color = if (isLocked) glass.textMuted else glass.textPrimary
                 )
             )
 
@@ -213,7 +215,7 @@ fun MissionCard(
                 text = mission.subtitle,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontFamily = ShareTechMonoFontFamily,
-                    color = if (isLocked) ColorTextDisabled else ColorTextSecondary
+                    color = if (isLocked) glass.textDisabled else glass.textSecondary
                 )
             )
 
@@ -232,7 +234,7 @@ fun MissionCard(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = ShareTechMonoFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = ColorNeonAcidGreen
+                            color = glass.primaryAccent
                         )
                     )
                 } else if (!isLocked) {
@@ -241,7 +243,7 @@ fun MissionCard(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontFamily = ShareTechMonoFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = ColorWarningOrange
+                            color = glass.secondaryAccent
                         )
                     )
                 }

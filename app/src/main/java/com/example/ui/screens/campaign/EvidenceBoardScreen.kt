@@ -32,6 +32,7 @@ fun EvidenceBoardScreen(
     onBack: () -> Unit
 ) {
     var selectedEvidence by remember { mutableStateOf<EvidenceItem?>(evidenceList.firstOrNull()) }
+    val glass = LocalGlassColors.current
 
     Column(
         modifier = Modifier
@@ -57,8 +58,8 @@ fun EvidenceBoardScreen(
                 val discoveredCount = evidenceList.count { it.isDiscovered }
                 NyxBadge(
                     text = "$discoveredCount / ${evidenceList.size} DISCOVERED",
-                    color = NyxSuccess,
-                    textColor = NyxSuccess
+                    color = glass.primaryAccent,
+                    textColor = glass.primaryAccent
                 )
             }
 
@@ -91,7 +92,7 @@ fun EvidenceBoardScreen(
             // INSPECTION PANE
             selectedEvidence?.let { item ->
                 NyxElevatedCard(
-                    borderColor = if (item.isMarkedKeyEvidence) NyxWarning else NyxPrimary.copy(alpha = 0.5f),
+                    borderColor = if (item.isMarkedKeyEvidence) glass.secondaryAccent else glass.border,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -104,11 +105,11 @@ fun EvidenceBoardScreen(
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = if (item.isDiscovered) ColorTextPrimary else ColorTextMuted
+                                color = if (item.isDiscovered) glass.textPrimary else glass.textMuted
                             )
                         )
                         if (item.isMarkedKeyEvidence) {
-                            NyxBadge(text = "KEY EVIDENCE", color = ColorWarningOrange, textColor = ColorWarningOrange)
+                            NyxBadge(text = "KEY EVIDENCE", color = glass.secondaryAccent, textColor = glass.secondaryAccent)
                         }
                     }
 
@@ -119,13 +120,13 @@ fun EvidenceBoardScreen(
                             text = "SOURCE: ${item.source}  //  TIMESTAMP: ${item.timestampStr}",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = ShareTechMonoFontFamily,
-                                color = ColorNeonCyanBright
+                                color = glass.secondaryAccent
                             )
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = item.description,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -133,7 +134,7 @@ fun EvidenceBoardScreen(
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = ShareTechMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorNeonAcidGreen
+                                color = glass.primaryAccent
                             )
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -147,7 +148,7 @@ fun EvidenceBoardScreen(
                     } else {
                         Text(
                             text = "Tap this record to probe frequency and decrypt sensor log.",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         NyxButton(
@@ -178,18 +179,19 @@ fun EvidenceItemCard(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val glass = LocalGlassColors.current
     val borderColor = when {
-        isSelected -> ColorNeonAcidGreen
-        item.isMarkedKeyEvidence -> ColorWarningOrange
-        item.isDiscovered -> ColorDeepPurpleHighlight
-        else -> ColorDeepPurpleBorder
+        isSelected -> glass.primaryAccent
+        item.isMarkedKeyEvidence -> glass.secondaryAccent
+        item.isDiscovered -> glass.borderHighlight
+        else -> glass.border
     }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(if (isSelected) ColorDeepPurpleElevated else ColorDeepPurpleVoid)
+            .background(if (isSelected) glass.elevatedSurface else glass.surface)
             .border(1.dp, borderColor, RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(12.dp)
@@ -205,24 +207,24 @@ fun EvidenceItemCard(
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
-                        color = if (item.isDiscovered) ColorTextPrimary else ColorTextMuted
+                        color = if (item.isDiscovered) glass.textPrimary else glass.textMuted
                     )
                 )
                 Text(
                     text = if (item.isDiscovered) "Source: ${item.source}" else "Frequency locked // Probe required",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = ShareTechMonoFontFamily,
-                        color = if (item.isDiscovered) ColorTextSecondary else ColorTextDisabled
+                        color = if (item.isDiscovered) glass.textSecondary else glass.textDisabled
                     )
                 )
             }
 
             if (item.isMarkedKeyEvidence) {
-                NyxBadge(text = "KEY", color = ColorWarningOrange, textColor = ColorWarningOrange)
+                NyxBadge(text = "KEY", color = glass.secondaryAccent, textColor = glass.secondaryAccent)
             } else if (item.isDiscovered) {
-                NyxBadge(text = "LOGGED", color = NyxSuccess, textColor = NyxSuccess)
+                NyxBadge(text = "LOGGED", color = glass.primaryAccent, textColor = glass.primaryAccent)
             } else {
-                NyxBadge(text = "LOCKED", color = NyxTextMuted, textColor = NyxTextMuted)
+                NyxBadge(text = "LOCKED", color = glass.textMuted, textColor = glass.textMuted)
             }
         }
     }

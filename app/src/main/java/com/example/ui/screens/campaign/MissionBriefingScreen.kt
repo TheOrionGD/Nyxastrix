@@ -27,6 +27,7 @@ fun MissionBriefingScreen(
     onBack: () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val glass = LocalGlassColors.current
 
     Column(
         modifier = Modifier
@@ -62,13 +63,13 @@ fun MissionBriefingScreen(
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Black,
-                        color = ColorTextPrimary
+                        color = glass.textPrimary
                     )
                 )
 
                 Text(
                     text = mission.subtitle,
-                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorNeonCyanBright)
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.secondaryAccent)
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -80,13 +81,13 @@ fun MissionBriefingScreen(
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = ColorNeonAcidGreen
+                            color = glass.primaryAccent
                         )
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = mission.narrativeBriefing,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextPrimary, lineHeight = 20.sp)
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textPrimary, lineHeight = 20.sp)
                     )
                 }
 
@@ -94,19 +95,19 @@ fun MissionBriefingScreen(
 
                 // AI TACTICAL INTEL
                 if (tacticalIntel.isNotBlank()) {
-                    NyxCard(borderColor = ColorNeonCyan.copy(alpha = 0.4f)) {
+                    NyxCard(borderColor = glass.borderHighlight.copy(alpha = 0.4f)) {
                         Text(
                             text = "AI GAME MASTER INTEL",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = OrbitronFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = ColorNeonCyanBright
+                                color = glass.secondaryAccent
                             )
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = tacticalIntel,
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary, lineHeight = 18.sp)
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary, lineHeight = 18.sp)
                         )
                     }
                     Spacer(modifier = Modifier.height(14.dp))
@@ -119,7 +120,7 @@ fun MissionBriefingScreen(
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
-                            color = ColorWarningOrange
+                            color = glass.secondaryAccent
                         )
                     )
                     Spacer(modifier = Modifier.height(6.dp))
@@ -128,7 +129,7 @@ fun MissionBriefingScreen(
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontFamily = ShareTechMonoFontFamily,
                             fontWeight = FontWeight.SemiBold,
-                            color = ColorTextPrimary
+                            color = glass.textPrimary
                         )
                     )
 
@@ -138,14 +139,14 @@ fun MissionBriefingScreen(
                             text = "OPTIONAL OBJECTIVES",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = OrbitronFontFamily,
-                                color = ColorTextMuted
+                                color = glass.textMuted
                             )
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         mission.optionalObjectives.forEach { opt ->
                             Text(
                                 text = "• $opt",
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextSecondary)
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textSecondary)
                             )
                         }
                     }
@@ -159,12 +160,12 @@ fun MissionBriefingScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     NyxCard(modifier = Modifier.weight(1f)) {
-                        Text(text = "TIME LIMIT", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                        Text(text = "${mission.timeLimitSeconds} SEC", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorWarningOrange))
+                        Text(text = "TIME LIMIT", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textMuted))
+                        Text(text = "${mission.timeLimitSeconds} SEC", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.primaryAccent))
                     }
                     NyxCard(modifier = Modifier.weight(1f)) {
-                        Text(text = "REWARD", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = ColorTextMuted))
-                        Text(text = "+${mission.xpReward} XP", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = ColorNeonAcidGreen))
+                        Text(text = "REWARD", style = MaterialTheme.typography.labelSmall.copy(fontFamily = ShareTechMonoFontFamily, color = glass.textMuted))
+                        Text(text = "+${mission.xpReward} XP", style = MaterialTheme.typography.titleMedium.copy(fontFamily = OrbitronFontFamily, fontWeight = FontWeight.Bold, color = glass.secondaryAccent))
                     }
                 }
             }
