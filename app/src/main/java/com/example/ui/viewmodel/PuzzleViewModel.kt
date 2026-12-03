@@ -78,7 +78,7 @@ class PuzzleViewModel(application: Application) : AndroidViewModel(application) 
 
     // 5. TERMINAL CHALLENGE STATE
     val terminalConfig = MutableStateFlow(PuzzleEngine.generateTerminalChallenge("m01_05"))
-    val terminalLines = MutableStateFlow<List<String>>(listOf("NYXAPSE://TERMINAL/v1.0.1 [AUTHENTICATED]", "Type 'help' to inspect command directory."))
+    val terminalLines = MutableStateFlow<List<String>>(listOf("NYXASTRIX://TERMINAL/v1.0.1 [AUTHENTICATED]", "Type 'help' to inspect command directory."))
     val terminalCommandInput = MutableStateFlow("")
     val terminalStep = MutableStateFlow(0)
 

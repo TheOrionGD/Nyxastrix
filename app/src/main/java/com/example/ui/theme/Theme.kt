@@ -20,7 +20,7 @@ import com.example.R
 
 /**
  * ============================================================================
- * NYXAPSE GLOBAL THEME & TYPOGRAPHY SYSTEM
+ * NYXASTRIX GLOBAL THEME & TYPOGRAPHY SYSTEM
  *
  * Implements Charcoal Crimson (Dark) and Porcelain Crimson (Light) visual architecture.
  * ============================================================================
@@ -292,7 +292,7 @@ data class NyxExtendedColors(
 val LocalNyxColors = staticCompositionLocalOf { NyxExtendedColors() }
 
 @Composable
-fun NyxapseTheme(
+fun NyxastrixTheme(
     appearanceSettings: AppearanceSettings = AppearanceSettings(),
     content: @Composable () -> Unit
 ) {
@@ -384,7 +384,7 @@ fun LiquidGlassThemeProvider(
     appearanceSettings: AppearanceSettings = AppearanceSettings(),
     content: @Composable () -> Unit
 ) {
-    NyxapseTheme(
+    NyxastrixTheme(
         appearanceSettings = appearanceSettings,
         content = content
     )

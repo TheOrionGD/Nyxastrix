@@ -32,7 +32,7 @@ import java.io.IOException
  */
 class AppearancePreferencesDataStore(private val context: Context) {
 
-    private val dataStore = context.applicationContext.nyxapseDataStore
+    private val dataStore = context.applicationContext.nyxastrixDataStore
 
     companion object {
         val KEY_THEME_MODE = stringPreferencesKey("appearance_theme_mode")

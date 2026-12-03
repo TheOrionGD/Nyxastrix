@@ -136,7 +136,7 @@ fun WelcomeStep(onNext: () -> Unit) {
             Spacer(modifier = Modifier.height(28.dp))
 
             Text(
-                text = "NYXAPSE",
+                text = "NYXASTRIX",
                 style = MaterialTheme.typography.displayMedium.copy(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Black,

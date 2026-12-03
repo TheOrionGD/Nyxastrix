@@ -90,7 +90,7 @@ fun SplashScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "NYXAPSE",
+                text = "NYXASTRIX",
                 style = MaterialTheme.typography.displayLarge.copy(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Black,

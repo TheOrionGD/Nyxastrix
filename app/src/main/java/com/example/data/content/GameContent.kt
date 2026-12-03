@@ -565,7 +565,7 @@ object GameContent {
         Achievement(
             id = "ach_first_blood",
             title = "FIRST BLOOD",
-            description = "Complete your first mission in the NYXAPSE campaign.",
+            description = "Complete your first mission in the NYXASTRIX campaign.",
             rewardCredits = 100,
             rewardXp = 150,
             isUnlocked = false,

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "NYXAPSE"
+rootProject.name = "NYXASTRIX"
 
 include(":app")

@@ -222,7 +222,7 @@ class HackingTerminalScoreTracker private constructor(context: Context) {
     }
 
     companion object {
-        private const val PREFS_NAME = "nyxapse_hacking_scores"
+        private const val PREFS_NAME = "nyxastrix_hacking_scores"
         private const val KEY_HIGH_SCORE = "key_high_score"
         private const val KEY_TOTAL_SOLVED = "key_total_solved"
         private const val KEY_BEST_ACCURACY = "key_best_accuracy"

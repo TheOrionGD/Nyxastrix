@@ -19,7 +19,7 @@ enum class CyberLanguage(val code: String, val displayName: String, val shortLab
 object CyberStrings {
     private val translations = mapOf(
         CyberLanguage.EN to mapOf(
-            "app_title" to "NYXAPSE",
+            "app_title" to "NYXASTRIX",
             "hacking_terminal" to "HACKING TERMINAL",
             "cipher_grid" to "CIPHER MATRIX",
             "sync" to "SYNC",
@@ -60,7 +60,7 @@ object CyberStrings {
             "stream_console" to "STREAM CONSOLE"
         ),
         CyberLanguage.JA to mapOf(
-            "app_title" to "NYXAPSE",
+            "app_title" to "NYXASTRIX",
             "hacking_terminal" to "ハッキング端末",
             "cipher_grid" to "暗号マトリクス",
             "sync" to "同期率",
@@ -101,7 +101,7 @@ object CyberStrings {
             "stream_console" to "ストリーム・コンソール"
         ),
         CyberLanguage.ES to mapOf(
-            "app_title" to "NYXAPSE",
+            "app_title" to "NYXASTRIX",
             "hacking_terminal" to "TERMINAL DE HACKEO",
             "cipher_grid" to "MATRIZ DE CIFRADO",
             "sync" to "SINC",
@@ -142,7 +142,7 @@ object CyberStrings {
             "stream_console" to "CONSOLA DE FLUJO"
         ),
         CyberLanguage.DE to mapOf(
-            "app_title" to "NYXAPSE",
+            "app_title" to "NYXASTRIX",
             "hacking_terminal" to "HACKING-TERMINAL",
             "cipher_grid" to "VERSCHLÜSSELUNGSMATRIX",
             "sync" to "SYNC",
@@ -195,7 +195,7 @@ object CyberStrings {
  * Centralized Language State Manager
  */
 object CyberLanguageManager {
-    private const val PREFS_NAME = "nyxapse_language_prefs"
+    private const val PREFS_NAME = "nyxastrix_language_prefs"
     private const val KEY_LANG = "key_selected_language"
 
     private val _currentLanguageFlow = MutableStateFlow(CyberLanguage.EN)

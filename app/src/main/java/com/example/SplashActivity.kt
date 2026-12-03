@@ -152,7 +152,7 @@ fun SplashContent(
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "NYXAPSE",
+                text = "NYXASTRIX",
                 fontFamily = OrbitronFontFamily,
                 fontWeight = FontWeight.Black,
                 fontSize = 26.sp,

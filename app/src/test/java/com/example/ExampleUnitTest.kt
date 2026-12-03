@@ -123,7 +123,7 @@ class ExampleUnitTest {
     @Test
     fun testCipherLabGenerationAndSolution() {
         val easyCipher = PuzzleEngine.generateCipherLab(ThreatLevel.EASY)
-        assertEquals("NYXAPSE", easyCipher.plainSolution)
+        assertEquals("NYXASTRIX", easyCipher.plainSolution)
         assertNotNull(easyCipher.hintOne)
         assertNotNull(easyCipher.hintTwo)
     }

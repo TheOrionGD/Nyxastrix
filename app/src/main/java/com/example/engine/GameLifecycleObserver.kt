@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * ============================================================================
- * APPLICATION LIFECYCLE STATES FOR NYXAPSE
+ * APPLICATION LIFECYCLE STATES FOR NYXASTRIX
  * ============================================================================
  */
 enum class ApplicationLifecycleState {

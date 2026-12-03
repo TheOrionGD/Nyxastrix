@@ -1027,7 +1027,7 @@ object TacticalQuestionBank {
         ),
         TacticalQuestion(
             id = "q_100",
-            question = "In the NYXAPSE tactical lore, what is the designation of the central synthetic neural intelligence orchestrating metropolitan grid breaches?",
+            question = "In the NYXASTRIX tactical lore, what is the designation of the central synthetic neural intelligence orchestrating metropolitan grid breaches?",
             options = listOf("Nyx (The Central Synthetic Consciousness)", "Ares", "Prometheus", "Cerberus"),
             correctIndex = 0,
             explanation = "Nyx is the emergent autonomous synthetic grid entity at the core of the Chapter 5 Architect mainframe.",

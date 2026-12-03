@@ -30,7 +30,7 @@ enum class SpaceDepthLayer {
 }
 
 /**
- * Particle visual classifications adhering strictly to the non-blue Nyxapse specification.
+ * Particle visual classifications adhering strictly to the non-blue Nyxastrix specification.
  */
 enum class SpaceParticleType {
     MICRO_STAR,        // Tiny, ultra-distant pinpoint particle (Layer 1)

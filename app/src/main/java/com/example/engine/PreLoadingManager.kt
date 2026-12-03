@@ -5,7 +5,7 @@ import com.example.data.content.GameContent
 import com.example.data.content.TacticalQuestionBank
 import com.example.data.datastore.AppearancePreferencesDataStore
 import com.example.data.datastore.DataStoreManager
-import com.example.data.local.NyxapseDatabase
+import com.example.data.local.NyxastrixDatabase
 import com.example.data.repository.GameRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -70,7 +70,7 @@ object PreLoadingManager {
             // 2. Pre-warm Room SQLite database and seed initial repository entities if needed
             val dbDeferred = async {
                 try {
-                    val db = NyxapseDatabase.getInstance(appContext)
+                    val db = NyxastrixDatabase.getInstance(appContext)
                     db.playerDao().getPlayerSync()
                     val repo = GameRepository(appContext)
                     repo.seedInitialDataIfNeeded()

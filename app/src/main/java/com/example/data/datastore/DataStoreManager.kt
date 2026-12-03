@@ -300,7 +300,7 @@ open class DataStoreManager(
 
         fun getInstance(context: Context): DataStoreManager {
             return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: DataStoreManager(context.applicationContext.nyxapseDataStore).also {
+                INSTANCE ?: DataStoreManager(context.applicationContext.nyxastrixDataStore).also {
                     INSTANCE = it
                 }
             }

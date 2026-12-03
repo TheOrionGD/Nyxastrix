@@ -1,6 +1,8 @@
 {
-  "name": "NYXAPSE",
+  "name": "Nyxastrix",
   "description": "Cyberpunk tactical puzzle and investigation game. Think. Adapt. Survive.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

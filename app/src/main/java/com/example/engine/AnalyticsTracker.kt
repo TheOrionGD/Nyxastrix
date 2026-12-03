@@ -3,7 +3,7 @@ package com.example.engine
 import android.util.Log
 
 object AnalyticsTracker {
-    private const val TAG = "NYXAPSE_ANALYTICS"
+    private const val TAG = "NYXASTRIX_ANALYTICS"
 
     fun logEvent(eventName: String, params: Map<String, Any> = emptyMap()) {
         val paramStr = params.entries.joinToString(", ") { "${it.key}=${it.value}" }

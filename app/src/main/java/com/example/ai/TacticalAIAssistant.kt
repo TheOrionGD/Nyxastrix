@@ -12,7 +12,7 @@ object TacticalAIAssistant {
         primaryObjective: String
     ): String = withContext(Dispatchers.Default) {
         // High-fidelity operational cyberpunk intel
-        "NYXAPSE TACTICAL INTEL // SEC-CLEARANCE OMEGA:\n" +
+        "NYXASTRIX TACTICAL INTEL // SEC-CLEARANCE OMEGA:\n" +
                 "Target: $missionTitle (Threat Assessment: $threatLevel).\n" +
                 "Primary Focus: $primaryObjective.\n" +
                 "Telemetry confirms passive interception active on sector switches. Maintain low-packet overhead and neutralize carrier variance immediately upon acquisition."

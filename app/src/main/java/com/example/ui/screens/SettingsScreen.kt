@@ -625,7 +625,7 @@ fun SettingsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "NYXAPSE: TACTICAL PROTOCOL",
+                    text = "NYXASTRIX: TACTICAL PROTOCOL",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontFamily = OrbitronFontFamily,
                         fontWeight = FontWeight.Bold,
@@ -655,7 +655,7 @@ fun SettingsScreen(
                 }
 
                 Text(
-                    text = "Application ID: com.aistudio.nyxapse.tactical",
+                    text = "Application ID: com.aistudio.nyxastrix.tactical",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = ShareTechMonoFontFamily,
                         color = glass.textMuted,
@@ -684,7 +684,7 @@ fun SettingsScreen(
                 },
                 text = {
                     Text(
-                        text = "Are you certain you wish to purge all NYXAPSE data? This will irreversibly erase your operative credentials, inventory chips, and mission history.",
+                        text = "Are you certain you wish to purge all NYXASTRIX data? This will irreversibly erase your operative credentials, inventory chips, and mission history.",
                         fontFamily = ShareTechMonoFontFamily,
                         color = glass.textSecondary
                     )

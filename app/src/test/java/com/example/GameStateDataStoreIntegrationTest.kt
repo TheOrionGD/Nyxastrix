@@ -55,7 +55,7 @@ class GameStateDataStoreIntegrationTest {
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext<Context>()
-        dataStoreFile = tmpFolder.newFile("test_nyxapse_game_preferences.preferences_pb")
+        dataStoreFile = tmpFolder.newFile("test_nyxastrix_game_preferences.preferences_pb")
         val preferencesDataStore = PreferenceDataStoreFactory.create(
             scope = testScope,
             produceFile = { dataStoreFile }

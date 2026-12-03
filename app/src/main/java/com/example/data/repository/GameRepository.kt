@@ -18,7 +18,7 @@ import java.util.Locale
 
 class GameRepository(context: Context) {
 
-    private val db = NyxapseDatabase.getInstance(context)
+    private val db = NyxastrixDatabase.getInstance(context)
     private val playerDao = db.playerDao()
     private val missionDao = db.missionDao()
     private val evidenceDao = db.evidenceDao()

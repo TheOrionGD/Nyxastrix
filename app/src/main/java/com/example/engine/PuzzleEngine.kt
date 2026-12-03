@@ -137,7 +137,7 @@ object PuzzleEngine {
             ThreatLevel.EASY -> CipherLabConfig(
                 cipherMethod = "ROT-3 Substitution",
                 cipherText = "QBALMSB",
-                plainSolution = "NYXAPSE",
+                plainSolution = "NYXASTRIX",
                 hintOne = "The cipher shifts every character forward in the alphabet.",
                 hintTwo = "Letter shift key is +3. Example: A becomes D.",
                 hintFinal = "Decoded word starts with 'N' and ends with 'E'."
@@ -182,7 +182,7 @@ object PuzzleEngine {
         )
 
         return TerminalChallengeConfig(
-            initialPrompt = "NYXAPSE://TERMINAL/v1.0.1",
+            initialPrompt = "NYXASTRIX://TERMINAL/v1.0.1",
             terminalHeader = "Tactical Mainframe Intrusion Terminal\nType 'help' for available command protocols.",
             requiredSequence = listOf("scan", "inspect node_04", "analyze packet", "decode", "access gateway"),
             commandRules = rules

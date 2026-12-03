@@ -13,7 +13,7 @@ import org.json.JSONObject
 
 /**
  * ============================================================================
- * NYXAPSE GAME DATASTORE PREFERENCES
+ * NYXASTRIX GAME DATASTORE PREFERENCES
  *
  * Implements persistent key-value storage using AndroidX DataStore Preferences.
  * Ensures player progress, tactical inventory, and gameplay statistics are
@@ -21,7 +21,7 @@ import org.json.JSONObject
  * ============================================================================
  */
 
-internal val Context.nyxapseDataStore: DataStore<Preferences> by preferencesDataStore(name = "nyxapse_game_preferences")
+internal val Context.nyxastrixDataStore: DataStore<Preferences> by preferencesDataStore(name = "nyxastrix_game_preferences")
 
 data class PlayerProgressPreferences(
     val callsign: String = "SPECTRE-7",
@@ -120,7 +120,7 @@ open class GamePreferencesDataStore(val dataStore: DataStore<Preferences>) {
 
         fun getInstance(context: Context): GamePreferencesDataStore {
             return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: GamePreferencesDataStore(context.applicationContext.nyxapseDataStore).also {
+                INSTANCE ?: GamePreferencesDataStore(context.applicationContext.nyxastrixDataStore).also {
                     INSTANCE = it
                 }
             }

@@ -57,10 +57,10 @@ fun HackingMissionBriefing(
                 else -> "TACTICAL INTEL // DUAL-PHASE HARMONIC INTERCEPT:\nRed Sector Blacksite military ICE is broadcasting dual-frequency encrypted carrier waves. Align both Alpha and Beta streams concurrently across the cross-junction array to synthesize the master cryptographic token."
             }
             else -> when (language) {
-                CyberLanguage.JA -> "最高機密 // クォンタム・ルート突破:\n警戒せよ工作員。NYXAPSEメインフレームの神経意識コアにアクセス中である。3つの非同期量子ストリームが位相極性反転ゲートを同時に通過しなければならない。時間制限は極めて厳格である。侵入を開始せよ。"
-                CyberLanguage.ES -> "PROTOCOLO BLACK-ICE // RAÍZ CUÁNTICA RAÍZ:\nPrecaución Operativo. Accediendo al núcleo de conciencia neuronal de NYXAPSE. Tres flujos cuánticos asíncronos deben atravesar compuertas inversoras simultáneamente. Conexión iniciada."
-                CyberLanguage.DE -> "BLACK-ICE PROTOKOLL // QUANTEN-ROOT-DURCHBRUCH:\nVorsicht Agent. Sie greifen auf den neuronalen Bewusstseinskern von NYXAPSE zu. Drei asynchrone Quantenströme müssen gleichzeitig Phasen-Inverter passieren. Starten Sie den Terminal-Durchbruch."
-                else -> "BLACK-ICE PROTOCOL // TRIPLE CIPHER QUANTUM ROOT:\nCaution Operative. You are accessing the neural consciousness core of the NYXAPSE mainframe. Three asynchronous quantum streams must traverse polarity phase inverters simultaneously. Time is strictly limited. Initiate terminal breach."
+                CyberLanguage.JA -> "最高機密 // クォンタム・ルート突破:\n警戒せよ工作員。NYXASTRIXメインフレームの神経意識コアにアクセス中である。3つの非同期量子ストリームが位相極性反転ゲートを同時に通過しなければならない。時間制限は極めて厳格である。侵入を開始せよ。"
+                CyberLanguage.ES -> "PROTOCOLO BLACK-ICE // RAÍZ CUÁNTICA RAÍZ:\nPrecaución Operativo. Accediendo al núcleo de conciencia neuronal de NYXASTRIX. Tres flujos cuánticos asíncronos deben atravesar compuertas inversoras simultáneamente. Conexión iniciada."
+                CyberLanguage.DE -> "BLACK-ICE PROTOKOLL // QUANTEN-ROOT-DURCHBRUCH:\nVorsicht Agent. Sie greifen auf den neuronalen Bewusstseinskern von NYXASTRIX zu. Drei asynchrone Quantenströme müssen gleichzeitig Phasen-Inverter passieren. Starten Sie den Terminal-Durchbruch."
+                else -> "BLACK-ICE PROTOCOL // TRIPLE CIPHER QUANTUM ROOT:\nCaution Operative. You are accessing the neural consciousness core of the NYXASTRIX mainframe. Three asynchronous quantum streams must traverse polarity phase inverters simultaneously. Time is strictly limited. Initiate terminal breach."
             }
         }
     }

@@ -13,7 +13,7 @@ import androidx.core.view.WindowCompat
 import com.example.data.datastore.AppearancePreferencesDataStore
 import com.example.data.datastore.DataStoreManager
 import com.example.ui.components.RandomizedDigitalGlitchOverlay
-import com.example.ui.navigation.NyxapseApp
+import com.example.ui.navigation.NyxastrixApp
 import com.example.ui.theme.*
 
 class MainActivity : ComponentActivity() {
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
                     color = glass.background
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        NyxapseApp()
+                        NyxastrixApp()
 
                         // Subtle Randomized Digital Glitch Overlay
                         RandomizedDigitalGlitchOverlay(
