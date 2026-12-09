@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title description">
+  <title id="title">Nyxastrix system architecture</title>
+  <description id="description">Verified architecture from Android UI through ViewModels, repositories, engines, and local persistence.</description>
+  <rect width="1400" height="760" fill="#242424"/>
+  <g font-family="monospace" text-anchor="middle">
+    <rect x="90" y="80" width="300" height="110" rx="16" fill="#2C2C2C" stroke="#C9A227" stroke-width="3"/>
+    <text x="240" y="125" fill="#FAF8F8" font-size="26" font-weight="700">Compose UI</text>
+    <text x="240" y="158" fill="#B9B4B4" font-size="18">Screens, components, theme</text>
+
+    <rect x="550" y="80" width="300" height="110" rx="16" fill="#2C2C2C" stroke="#FF3B45" stroke-width="3"/>
+    <text x="700" y="125" fill="#FAF8F8" font-size="26" font-weight="700">ViewModels</text>
+    <text x="700" y="158" fill="#B9B4B4" font-size="18">StateFlow and lifecycle</text>
+
+    <rect x="1010" y="80" width="300" height="110" rx="16" fill="#2C2C2C" stroke="#C9A227" stroke-width="3"/>
+    <text x="1160" y="125" fill="#FAF8F8" font-size="26" font-weight="700">Domain + Engines</text>
+    <text x="1160" y="158" fill="#B9B4B4" font-size="18">Puzzle, scoring, progression</text>
+
+    <rect x="550" y="310" width="300" height="110" rx="16" fill="#2C2C2C" stroke="#FF3B45" stroke-width="3"/>
+    <text x="700" y="355" fill="#FAF8F8" font-size="26" font-weight="700">Repository</text>
+    <text x="700" y="388" fill="#B9B4B4" font-size="18">Game data and seeding</text>
+
+    <rect x="180" y="540" width="340" height="110" rx="16" fill="#2C2C2C" stroke="#C9A227" stroke-width="3"/>
+    <text x="350" y="585" fill="#FAF8F8" font-size="26" font-weight="700">Room / SQLite</text>
+    <text x="350" y="618" fill="#B9B4B4" font-size="18">Campaign and player entities</text>
+
+    <rect x="880" y="540" width="340" height="110" rx="16" fill="#2C2C2C" stroke="#C9A227" stroke-width="3"/>
+    <text x="1050" y="585" fill="#FAF8F8" font-size="26" font-weight="700">DataStore Preferences</text>
+    <text x="1050" y="618" fill="#B9B4B4" font-size="18">Reactive persistent state</text>
+  </g>
+  <g fill="none" stroke="#FF6B74" stroke-width="4" marker-end="url(#arrow)">
+    <path d="M390 135H550"/><path d="M850 135H1010"/>
+    <path d="M700 190V310"/><path d="M620 420L410 540"/>
+    <path d="M780 420L990 540"/>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#FF6B74"/>
+    </marker>
+  </defs>
+</svg>
